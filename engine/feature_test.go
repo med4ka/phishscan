@@ -87,7 +87,7 @@ func TestRunFeaturesDisabled(t *testing.T) {
 	}
 }
 
-// TestRunFeaturesRegistered checks the real registry holds exactly F01-F06 in ID order.
+// TestRunFeaturesRegistered checks the real registry holds exactly F01-F10 in ID order.
 func TestRunFeaturesRegistered(t *testing.T) {
 	t.Parallel()
 
@@ -108,10 +108,10 @@ func TestRunFeaturesRegistered(t *testing.T) {
 		}
 
 		got := RunFeatures(p, cfg)
-		if len(got) != 6 {
-			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 6", raw, len(got))
+		if len(got) != 7 {
+			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 7", raw, len(got))
 		}
-		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05", "F06"} {
+		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05", "F06", "F07"} {
 			if got[i].ID != wantID {
 				t.Errorf("RunFeatures(%q)[%d].ID = %q, ingin %q", raw, i, got[i].ID, wantID)
 			}

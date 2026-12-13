@@ -20,6 +20,7 @@ var Features = []Feature{
 	featureF04,
 	featureF05,
 	featureF06,
+	featureF07,
 }
 
 // RunFeatures evaluates every registered feature and returns one Finding per feature, ID-sorted.
