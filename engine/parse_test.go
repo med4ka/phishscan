@@ -564,6 +564,26 @@ func TestParseHostEscapes(t *testing.T) {
 	}
 }
 
+// TestParseHostUnicode checks that HostUnicode never falls back to an empty string.
+func TestParseHostUnicode(t *testing.T) {
+	t.Parallel()
+
+	for _, raw := range []string{
+		"http://xn--",
+		"http://xn--a.com",
+		"http://xn--abc.com",
+		"http://evil.com/",
+	} {
+		p, err := Parse(raw)
+		if err != nil {
+			t.Fatalf("Parse(%q) error: %v", raw, err)
+		}
+		if p.HostUnicode == "" {
+			t.Errorf("Parse(%q).HostUnicode kosong, ingin minimal sama dengan Host %q", raw, p.Host)
+		}
+	}
+}
+
 // TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()

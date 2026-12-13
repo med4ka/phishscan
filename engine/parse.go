@@ -257,10 +257,10 @@ func isASCII(s string) bool {
 	return true
 }
 
-// decodeUnicode returns the unicode form of host, falling back to host on decode failure.
+// decodeUnicode returns the unicode form of host, falling back to host on failure or empty output.
 func decodeUnicode(host string) string {
 	u, err := idna.Lookup.ToUnicode(host)
-	if err != nil {
+	if err != nil || u == "" {
 		return host
 	}
 	return u
