@@ -21,6 +21,8 @@ Pemakaian:
                               pindai URL, cetak Result (skor, label, findings)
   phishscan parse <url>       normalisasi URL dan cetak ParsedURL sebagai JSON
   phishscan features <url>    jalankan semua fitur terdaftar, cetak []Finding
+  phishscan dataset inspect <csv>
+                              tampilkan kolom, contoh baris, jumlah, dan nilai unik
 
 Opsi scan:
   --config path      file config JSON (default: config bawaan)
@@ -59,6 +61,8 @@ func run(args []string) error {
 			return fmt.Errorf("perintah features butuh tepat satu URL\n\n%s", usage)
 		}
 		return features(args[1])
+	case "dataset":
+		return datasetCommand(args[1:])
 	case "help", "-h", "--help":
 		fmt.Println(usage)
 		return nil
