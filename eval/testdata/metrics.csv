@@ -1,0 +1,13 @@
+url,label,source,synthetic,split
+http://bca-verifikasi-akun.xyz/login,phishing,src,false,tune
+http://paypa1-secure.top/signin,phishing,src,false,tune
+http://google.com@evil.com/login,phishing,src,false,tune
+http://192.168.1.5/login,phishing,src,false,tune
+https://example.org/about,phishing,src,false,tune
+https://www.example.com/,legit,src,false,tune
+https://www.bca.co.id,legit,src,false,tune
+http://example.com/,legit,src,false,tune
+http://promo.example.xyz/,legit,src,false,tune
+https://secure-bca.xyz/login,legit,src,false,tune
+http://bca-verifikasi-akun.xyz/login,phishing,manual-synthetic,true,tune
+https://www.example.com/,legit,manual,true,tune

@@ -1,0 +1,3 @@
+url,label,source,synthetic,split
+http://bca-verifikasi-akun.xyz/login,phishing,src,false,tune
+http://google.com@evil.com/login,phishing,src,false,tune

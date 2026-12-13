@@ -1,0 +1,5 @@
+url,label,source,synthetic,split
+http://bca-verifikasi-akun.xyz/login,phishing,src,false,tune
+http://,phishing,src,false,tune
+not a url,legit,src,false,tune
+https://www.example.com/,legit,src,false,tune

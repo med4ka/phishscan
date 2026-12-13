@@ -23,6 +23,11 @@ Pemakaian:
   phishscan features <url>    jalankan semua fitur terdaftar, cetak []Finding
   phishscan dataset inspect <csv>
                               tampilkan kolom, contoh baris, jumlah, dan nilai unik
+  phishscan dataset build --src <csv> --url-col <nama> --label-col <nama>
+                          --phish-value <v> --legit-value <v> [opsi]
+                              bangun data/dataset.csv + data/dataset.meta.json
+  phishscan eval --dataset <csv> --split tune|test|all --name <nama> [opsi]
+                              hitung metrik, tulis data/eval/<nama>.json
 
 Opsi scan:
   --config path      file config JSON (default: config bawaan)
@@ -61,6 +66,8 @@ func run(args []string) error {
 			return fmt.Errorf("perintah features butuh tepat satu URL\n\n%s", usage)
 		}
 		return features(args[1])
+	case "eval":
+		return evalCommand(args[1:])
 	case "dataset":
 		return datasetCommand(args[1:])
 	case "help", "-h", "--help":
