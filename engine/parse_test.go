@@ -334,6 +334,67 @@ func TestParseBackslashAuthority(t *testing.T) {
 	}
 }
 
+// TestParseScheme checks browser-like scheme normalization and unsupported scheme rejection.
+func TestParseScheme(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		raw        string
+		wantScheme string
+		wantAdded  bool
+		wantHost   string
+		wantPath   string
+		wantErr    error
+	}{
+		{raw: "http:/bca.co.id", wantScheme: "http", wantHost: "bca.co.id"},
+		{raw: "http:bca.co.id", wantScheme: "http", wantHost: "bca.co.id"},
+		{raw: `http:\bca.co.id`, wantScheme: "http", wantHost: "bca.co.id"},
+		{raw: "HTTP:/BCA.CO.ID/login", wantScheme: "http", wantHost: "bca.co.id", wantPath: "/login"},
+		{raw: "ftp:/bca.co.id", wantScheme: "ftp", wantHost: "bca.co.id"},
+		{raw: "bca.co.id", wantScheme: "http", wantAdded: true, wantHost: "bca.co.id"},
+		{raw: "example.com:8080/a", wantScheme: "http", wantAdded: true, wantHost: "example.com", wantPath: "/a"},
+		{raw: "localhost:3000", wantScheme: "http", wantAdded: true, wantHost: "localhost"},
+		{raw: "/login", wantErr: ErrMissingHost},
+		{raw: "//bca.co.id/login", wantErr: ErrMissingHost},
+		{raw: "javascript:alert(1)", wantErr: ErrUnsupportedScheme},
+		{raw: "data:text/html,x", wantErr: ErrUnsupportedScheme},
+		{raw: "mailto:a@b.com", wantErr: ErrUnsupportedScheme},
+		{raw: "tel:+6281234", wantErr: ErrUnsupportedScheme},
+		{raw: "about:blank", wantErr: ErrUnsupportedScheme},
+		{raw: "chrome://settings", wantErr: ErrUnsupportedScheme},
+		{raw: "file:///etc/passwd", wantErr: ErrUnsupportedScheme},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.raw, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := Parse(tc.raw)
+			if tc.wantErr != nil {
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("Parse(%q) error = %v, ingin %v", tc.raw, err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Parse(%q) error tak terduga: %v", tc.raw, err)
+			}
+			if got.Scheme != tc.wantScheme {
+				t.Errorf("Scheme = %q, ingin %q", got.Scheme, tc.wantScheme)
+			}
+			if got.SchemeAdded != tc.wantAdded {
+				t.Errorf("SchemeAdded = %v, ingin %v", got.SchemeAdded, tc.wantAdded)
+			}
+			if got.Host != tc.wantHost {
+				t.Errorf("Host = %q, ingin %q", got.Host, tc.wantHost)
+			}
+			if got.Path != tc.wantPath {
+				t.Errorf("Path = %q, ingin %q", got.Path, tc.wantPath)
+			}
+		})
+	}
+}
+
 // TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()

@@ -18,6 +18,9 @@ var ErrEmptyURL = errors.New("empty URL")
 // ErrMissingHost is returned when the URL has no host, e.g. "http://".
 var ErrMissingHost = errors.New("missing host")
 
+// ErrUnsupportedScheme is returned for any scheme other than http, https, and ftp.
+var ErrUnsupportedScheme = errors.New("unsupported scheme")
+
 // defaultScheme is the scheme added when the input has none.
 const defaultScheme = "http"
 
@@ -29,9 +32,16 @@ func Parse(raw string) (ParsedURL, error) {
 	}
 
 	p := ParsedURL{Raw: raw}
-	input := trimmed
-	if !strings.Contains(trimmed, "://") {
-		input = defaultScheme + "://" + trimmed
+
+	scheme, rest, hasScheme := splitScheme(trimmed)
+	if hasScheme && !isWebScheme(scheme) {
+		return ParsedURL{}, fmt.Errorf("parse %q: %w: %q", raw, ErrUnsupportedScheme, scheme)
+	}
+	// A web scheme ignores the number of slashes, so "http:/x" and "http:x" both mean "http://x".
+	input := defaultScheme + "://" + trimmed
+	if hasScheme {
+		input = scheme + "://" + strings.TrimLeft(rest, `/\`)
+	} else {
 		p.SchemeAdded = true
 	}
 	input = normalizeAuthoritySlashes(input)
@@ -91,6 +101,59 @@ func normalizeAuthoritySlashes(input string) string {
 	}
 	authority := strings.ReplaceAll(input[start:end], `\`, "/")
 	return input[:start] + authority + input[end:]
+}
+
+// splitScheme splits an explicit URL scheme off the front, distinguishing "host:port".
+func splitScheme(s string) (scheme, rest string, ok bool) {
+	end := -1
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z':
+		case c >= '0' && c <= '9', c == '+', c == '-', c == '.':
+			if i == 0 {
+				return "", s, false // a scheme must start with a letter
+			}
+		case c == ':':
+			end = i
+		default:
+			return "", s, false
+		}
+		if end >= 0 {
+			break
+		}
+	}
+	if end <= 0 {
+		return "", s, false
+	}
+
+	rest = s[end+1:]
+	scheme = strings.ToLower(s[:end])
+	if isWebScheme(scheme) {
+		return scheme, rest, true
+	}
+	// "example.com:8080" and "localhost:3000" are host:port, not a scheme.
+	digits := 0
+	for digits < len(rest) && rest[digits] >= '0' && rest[digits] <= '9' {
+		digits++
+	}
+	if digits > 0 {
+		tail := rest[digits:]
+		if tail == "" || tail[0] == '/' || tail[0] == '?' || tail[0] == '#' {
+			return "", s, false
+		}
+	}
+	return scheme, rest, true
+}
+
+// isWebScheme reports whether scheme is one this engine can analyse.
+func isWebScheme(scheme string) bool {
+	switch scheme {
+	case "http", "https", "ftp":
+		return true
+	default:
+		return false
+	}
 }
 
 // isASCII reports whether every byte of s is below 0x80.
