@@ -6,9 +6,9 @@ Mode: review + hardening. Tidak ada perubahan bobot, threshold, keyword, TLD, at
 
 ## Ringkasan
 
-- Fuzz 30 detik (`go test -fuzz=FuzzAnalyze -fuzztime=30s ./engine`) dijalankan dua kali: sebelum perbaikan 305.959 eksekusi, sesudah perbaikan 480.078 eksekusi; 0 panic, 0 pelanggaran invarian.
-- 7 bug diperbaiki (1 high backslash, 1 high deteksi skema, 1 med panjang, 1 med karakter kontrol, 1 med IP IDN, 1 med host percent-escape, 1 low HostUnicode kosong).
-- 7 temuan dicatat tetapi sengaja TIDAK diperbaiki (alasan di tiap poin).
+- Fuzz 30 detik (`go test -fuzz=FuzzAnalyze -fuzztime=30s ./engine`) dijalankan beberapa kali: 305.959 eksekusi pada kode sebelum perbaikan, 480.078 dan 379.086 eksekusi pada kode sesudah perbaikan; 0 panic, 0 pelanggaran invarian di semua run.
+- 7 bug diperbaiki (1 high backslash, 1 high deteksi skema, 1 med panjang, 1 med karakter kontrol, 1 med IP IDN, 1 med host percent-escape + karakter terlarang, 1 low HostUnicode kosong).
+- 8 temuan dicatat tetapi sengaja TIDAK diperbaiki (alasan di tiap poin).
 
 Angka di bawah diukur, bukan diperkirakan, dengan probe sementara terhadap commit `d9fbc5e` (sebelum) dan `HEAD` (sesudah). Probe sudah dihapus.
 
@@ -30,6 +30,7 @@ Angka di bawah diukur, bukan diperkirakan, dengan probe sementara terhadap commi
 | 12 | low | not fixed | `//host/path` tanpa skema tetap error (tidak ada base URL) |
 | 13 | low | not fixed | NUL dan kontrol lain selain tab/CR/LF tetap error (pilihan (c)) |
 | 14 | low | not fixed | `%00`/`%0a` di path di-decode url.Parse jadi byte kontrol; path invalid UTF-8 diterima |
+| 15 | low | not fixed | Input tanpa skema tapi ber-userinfo (`user:pass@host`) ditolak sebagai skema tak dikenal |
 
 ---
 
@@ -85,7 +86,7 @@ Angka di bawah diukur, bukan diperkirakan, dengan probe sementara terhadap commi
 - Aktual: `Parse` error `invalid URL escape "%2e"`; URL yang dibuka browser sebagai `bca.co.id.evil.com` tidak dianalisis.
 - Seharusnya: host di-decode seperti browser, lalu F06/F07 berjalan.
 - Penyebab: `url.Parse` menolak `%` di host; `engine/parse.go:Parse` tidak men-decode host.
-- Perbaikan: `decodeHostEscapes` men-decode percent-escape pada host saja (userinfo tidak disentuh), dan hanya bila hasilnya tidak memuat karakter struktural (`/?#@[]:\ `) atau kontrol. Bila tidak aman, input dibiarkan dan `url.Parse` tetap error (fail closed).
+- Perbaikan: `decodeHostEscapes` men-decode percent-escape pada host saja (userinfo tidak disentuh), dan hanya bila hasilnya tidak memuat karakter struktural (`/`, `?`, `#`, `@`, `:`, `\`), spasi, atau byte kontrol. Bila hasilnya meragukan, input dibiarkan apa adanya sehingga `url.Parse` tetap error (fail closed). Ditambah `hasForbiddenHostByte` untuk menolak host yang masih memuat karakter terlarang domain (`%`, spasi, `<`, `>`, `"`, `` ` ``, `{`, `}`, `|`, `^`, `\`) setelah decode. Hasil: `http://bca.co.id%2eevil.com` → Host=`bca.co.id.evil.com`, skor 40; `http://evil.com%25.com/` dan `http://evil.com%2525.com/` → error `invalid host`.
 
 ## 7. `HostUnicode` kosong — LOW — FIXED
 
@@ -137,16 +138,23 @@ Angka di bawah diukur, bukan diperkirakan, dengan probe sementara terhadap commi
 
 ## 14. Byte kontrol di path hasil percent-decode — LOW — NOT FIXED
 
-- Input: `http://evil.com/%00`, `http://evil.com/x\xffy`
-- Aktual: `Parse` sukses dengan `Path="/\x00"` (NUL hasil decode) dan path berisi byte non-UTF-8 `\xff`.
-- Seharusnya: `ParsedURL.Path` idealnya tidak berisi byte kontrol mentah, karena konsumen selain JSON (log, SQL, tampilan) bisa terkejut.
-- Alasan tidak diperbaiki: path hanya dipakai sebagai substring pencarian keyword F04/F06, dan decode ini sudah dilakukan `url.Parse` sejak awal. Menormalkan path adalah perubahan perilaku parser di luar cakupan hardening; dicatat sebagai utang teknis.
+- Input: `http://evil.com/%00`, `http://evil.com/x\xffy`, `http://evil.com/a/%2e%2e/b`
+- Aktual: `Parse` sukses dengan `Path="/\x00"` (NUL hasil decode), path berisi byte non-UTF-8 `\xff`, dan `%2e%2e` tetap `.`/`..` (tidak dinormalkan browser).
+- Seharusnya: `ParsedURL.Path` idealnya tidak berisi byte kontrol mentah, dan dot-segment idealnya sudah diselesaikan seperti browser.
+- Alasan tidak diperbaiki: path hanya dipakai sebagai substring pencarian keyword F04/F06; menormalkannya mengubah hasil pencocokan keyword (bisa menambah maupun mengurangi temuan), jadi itu perubahan fitur, bukan hardening parser. Dicatat sebagai utang teknis.
+
+## 15. Input tanpa skema ber-userinfo ditolak sebagai skema — LOW — NOT FIXED
+
+- Input: `user:pass@bca.co.id`, `bca.co.id:80@evil.com`
+- Aktual: `ErrUnsupportedScheme` dengan skema `user`/`bca.co.id`. Browser memperlakukannya sebagai `http://user:pass@bca.co.id` (host `bca.co.id`) dan `http://bca.co.id:80@evil.com` (host `evil.com`).
+- Seharusnya: host userinfo dikenali tanpa skema eksplisit.
+- Alasan tidak diperbaiki: membedakan `user:pass@host` dari `mailto:a@b.com` butuh registry skema; tanpa itu, `mailto:` akan kembali jadi false positive F02. Memilih error untuk keduanya tetap fail closed (bukan `safe`), jadi tidak ada bypass. Kalau nanti dibutuhkan, tambahkan daftar skema non-web yang eksplisit di config.
 
 ---
 
 ## Nilai nil, panic, dan loop panjang
 
-- Tidak ada panic yang ditemukan fuzz 30 detik (305.959 eksekusi sebelum perbaikan, 480.078 sesudah) maupun probe manual.
+- Tidak ada panic yang ditemukan fuzz 30 detik (305.959 eksekusi sebelum perbaikan; 480.078 dan 379.086 sesudah) maupun probe manual.
 - `Subdomains` selalu non-nil dari `Parse` (`splitDomain` menginisialisasi `[]string{}`); `Parse` yang error mengembalikan `ParsedURL{}` dan `Analyze` meneruskan error, jadi `Result` tidak pernah keluar dengan `Subdomains` nil. Fuzz juga menguji ini per eksekusi.
 - `formatBrandEvidence` mengindeks `parts[0]` hanya saat `len(hits) > 0`; aman.
 - `matchBlacklist` memakai `len(p.Host) > len(entry)` sebelum memotong string; aman. `entry == ""` juga sudah ditolak lebih awal.
@@ -162,7 +170,7 @@ Angka di bawah diukur, bukan diperkirakan, dengan probe sementara terhadap commi
 
 ## Verifikasi setelah perbaikan
 
-Perintah: `go build ./...`, `go vet ./...`, `go test ./...` semua hijau. Fuzz `-fuzztime=30s`: 480.078 eksekusi, 0 panic.
+Perintah: `go build ./...`, `go vet ./...`, `go test ./...` semua hijau. Fuzz `-fuzztime=30s`: 480.078 dan 379.086 eksekusi pada run terpisah, 0 panic.
 
 | Input | Sebelum | Sesudah |
 |-------|---------|---------|
