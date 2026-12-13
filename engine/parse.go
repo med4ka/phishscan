@@ -24,6 +24,9 @@ var ErrUnsupportedScheme = errors.New("unsupported scheme")
 // ErrURLTooLong is returned when the raw input exceeds maxURLBytes.
 var ErrURLTooLong = errors.New("URL too long")
 
+// ErrControlChar is returned for control characters browsers reject instead of stripping.
+var ErrControlChar = errors.New("control character in URL")
+
 // maxURLBytes bounds the input so a pathological string cannot cost more than a normal scan.
 const maxURLBytes = 8192
 
@@ -36,7 +39,11 @@ func Parse(raw string) (ParsedURL, error) {
 		return ParsedURL{}, fmt.Errorf("parse %.64q...: %w: %d > %d byte", raw, ErrURLTooLong, len(raw), maxURLBytes)
 	}
 
-	trimmed := strings.TrimSpace(raw)
+	trimmed := stripLineBreaks(raw)
+	if i := firstControlChar(trimmed); i >= 0 {
+		return ParsedURL{}, fmt.Errorf("parse %q: %w: 0x%02x at byte %d", raw, ErrControlChar, trimmed[i], i)
+	}
+	trimmed = strings.TrimSpace(trimmed)
 	if trimmed == "" {
 		return ParsedURL{}, fmt.Errorf("parse %q: %w", raw, ErrEmptyURL)
 	}
@@ -96,6 +103,31 @@ func Parse(raw string) (ParsedURL, error) {
 	p.RegisteredDomain, p.TLD, p.Subdomains = splitDomain(p.Host, p.IsIPHost)
 
 	return p, nil
+}
+
+// stripLineBreaks removes tab, CR, and LF like browsers do, returning s unchanged when none are present.
+func stripLineBreaks(s string) string {
+	if strings.IndexAny(s, "\t\r\n") < 0 {
+		return s
+	}
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c != '\t' && c != '\r' && c != '\n' {
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
+}
+
+// firstControlChar returns the index of the first remaining control character, or -1.
+func firstControlChar(s string) int {
+	for i := 0; i < len(s); i++ {
+		if c := s[i]; c < 0x20 || c == 0x7f {
+			return i
+		}
+	}
+	return -1
 }
 
 // normalizeAuthoritySlashes turns backslashes in the authority into slashes, like browsers do.

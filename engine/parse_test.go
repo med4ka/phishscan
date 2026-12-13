@@ -427,6 +427,64 @@ func TestParseTooLong(t *testing.T) {
 	}
 }
 
+// TestParseControlChars checks that tabs and line breaks are stripped while other controls are rejected.
+func TestParseControlChars(t *testing.T) {
+	t.Parallel()
+
+	t.Run("tab and line breaks dihapus", func(t *testing.T) {
+		t.Parallel()
+
+		tests := []struct {
+			raw      string
+			host     string
+			path     string
+			hasAt    bool
+			userInfo string
+		}{
+			{raw: "http://evil.com/a\tb", host: "evil.com", path: "/ab"},
+			{raw: "http://evil.com/a\nb", host: "evil.com", path: "/ab"},
+			{raw: "http://evil.com/a\rb", host: "evil.com", path: "/ab"},
+			{raw: "http://evil.com\t@bca.co.id", host: "bca.co.id", hasAt: true, userInfo: "evil.com"},
+			{raw: "\t http://evil.com/login \n", host: "evil.com", path: "/login"},
+		}
+
+		for _, tc := range tests {
+			got, err := Parse(tc.raw)
+			if err != nil {
+				t.Fatalf("Parse(%q) error: %v", tc.raw, err)
+			}
+			if got.Host != tc.host {
+				t.Errorf("Parse(%q).Host = %q, ingin %q", tc.raw, got.Host, tc.host)
+			}
+			if got.Path != tc.path {
+				t.Errorf("Parse(%q).Path = %q, ingin %q", tc.raw, got.Path, tc.path)
+			}
+			if got.HasAt != tc.hasAt {
+				t.Errorf("Parse(%q).HasAt = %v, ingin %v", tc.raw, got.HasAt, tc.hasAt)
+			}
+			if got.UserInfo != tc.userInfo {
+				t.Errorf("Parse(%q).UserInfo = %q, ingin %q", tc.raw, got.UserInfo, tc.userInfo)
+			}
+		}
+	})
+
+	t.Run("kontrol lain ditolak", func(t *testing.T) {
+		t.Parallel()
+
+		for _, raw := range []string{
+			"http://evil.com/a\x00b",
+			"http://evil.com/a\x01b",
+			"http://evil.com/a\x1fb",
+			"http://evil.com/a\x7fb",
+			"http://evil\x00.com/",
+		} {
+			if _, err := Parse(raw); !errors.Is(err, ErrControlChar) {
+				t.Errorf("Parse(%q) error = %v, ingin %v", raw, err, ErrControlChar)
+			}
+		}
+	})
+}
+
 // TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()
