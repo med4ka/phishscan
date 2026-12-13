@@ -1,0 +1,57 @@
+# progress.md — Status Proyek
+
+Terakhir diperbarui: 2026-12-11
+Fase aktif: **0 (kunci judul)**
+
+## Fase 0 — Persiapan
+- [ ] Kirim judul + Modul 4 EH ke pemegang list topik
+- [ ] Cek kemiripan dengan judul Nayla Taqiyya (Modul 4 EH)
+- [ ] Diskusi pengerucutan dengan dosen
+- [ ] Isi deadline UAS dan jadwal demo di plan.md
+
+## Fase 1 — SLR dan Laporan Awal
+- [ ] Cari ≥5 paper 2022–2026 (campur SINTA 1–4 dan internasional IEEE/ACM/Scopus)
+- [ ] Isi tabel SLR
+- [ ] Tulis Bab latar belakang (sitasi APA)
+- [ ] Rapikan rumusan masalah dan tujuan
+- [ ] Tulis teori penunjang
+
+## Fase 2 — Engine (Go)
+- [ ] Init repo, struktur folder, go.mod
+- [ ] Parser URL (host, registered domain, subdomain, TLD, path)
+- [ ] Fitur F01–F10
+- [ ] Daftar brand Indonesia + domain resmi (brands.json)
+- [ ] Levenshtein + unit test
+- [ ] CLI: `phishscan <url>` keluar JSON
+
+## Fase 3 — Dataset dan Evaluasi
+- [ ] Unduh dan bersihkan dataset phishing + legit
+- [ ] Buat sampel sintetis brand Indonesia (teks saja), tandai sebagai sintetis
+- [ ] Split tuning/test (seed dicatat)
+- [ ] Evaluator: confusion matrix + metrik
+- [ ] Jalankan baseline
+- [ ] Tuning bobot/threshold di tuning set
+- [ ] Jalankan final di test set
+- [ ] Analisis error (10 FP, 10 FN)
+
+## Fase 4 — API dan Dashboard
+- [ ] SQLite schema + migrasi
+- [ ] Endpoint scan, riwayat, rules, evaluasi
+- [ ] Halaman Scan
+- [ ] Halaman Riwayat
+- [ ] Halaman Evaluasi
+- [ ] Halaman Rules
+- [ ] Seed data demo
+
+## Fase 5 — Penutup
+- [ ] Laporan lengkap (9 poin)
+- [ ] Skenario demo + 10 URL contoh siap pakai
+- [ ] Latihan demo + rencana cadangan (screenshot kalau error)
+- [ ] Final check: README, cara menjalankan
+
+## Keputusan
+- 2026-12-11: pilih topik detektor phishing (bukan TLS/Linux hardening). Modul acuan Modul 4 EH.
+
+## Blocker / Pertanyaan
+- Deadline UAS belum diketahui
+- Modul EH lain yang lebih pas? (sudah cek: Modul 4 EH paling pas)
