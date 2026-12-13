@@ -19,10 +19,11 @@ Fase aktif: **0 (kunci judul)**
 ## Fase 2 — Engine (Go)
 - [x] Init repo, struktur folder, go.mod
 - [x] Parser URL (host, registered domain, subdomain, TLD, path)
-- [ ] Fitur F01–F10 (F01–F06 selesai)
+- [x] Fitur F01–F10
 - [x] Daftar brand Indonesia + domain resmi (brands.json)
+- [x] Scorer: jumlah bobot, clamp 0–100, label safe/suspicious/phishing, Analyze
 - [x] Levenshtein + unit test
-- [ ] CLI: `phishscan <url>` keluar JSON
+- [x] CLI: `phishscan <url>` keluar JSON
 
 ## Fase 3 — Dataset dan Evaluasi
 - [ ] Unduh dan bersihkan dataset phishing + legit
