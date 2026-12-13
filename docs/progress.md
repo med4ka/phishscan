@@ -1,6 +1,6 @@
 # progress.md — Status Proyek
 
-Terakhir diperbarui: 2026-12-11
+Terakhir diperbarui: 2026-12-13
 Fase aktif: **0 (kunci judul)**
 
 ## Fase 0 — Persiapan
@@ -17,11 +17,11 @@ Fase aktif: **0 (kunci judul)**
 - [ ] Tulis teori penunjang
 
 ## Fase 2 — Engine (Go)
-- [ ] Init repo, struktur folder, go.mod
-- [ ] Parser URL (host, registered domain, subdomain, TLD, path)
-- [ ] Fitur F01–F10
-- [ ] Daftar brand Indonesia + domain resmi (brands.json)
-- [ ] Levenshtein + unit test
+- [x] Init repo, struktur folder, go.mod
+- [x] Parser URL (host, registered domain, subdomain, TLD, path)
+- [ ] Fitur F01–F10 (F01–F06 selesai)
+- [x] Daftar brand Indonesia + domain resmi (brands.json)
+- [x] Levenshtein + unit test
 - [ ] CLI: `phishscan <url>` keluar JSON
 
 ## Fase 3 — Dataset dan Evaluasi
