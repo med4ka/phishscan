@@ -13,13 +13,14 @@ type Feature struct {
 // Features adalah registry fitur. Urutan deklarasi tidak penting:
 // RunFeatures selalu mengurutkan hasil berdasarkan ID.
 //
-// Fitur ditambahkan bertahap; F05-F10 belum diimplementasikan.
+// Fitur ditambahkan bertahap; F07-F10 belum diimplementasikan.
 var Features = []Feature{
 	featureF01,
 	featureF02,
 	featureF03,
 	featureF04,
 	featureF05,
+	featureF06,
 }
 
 // RunFeatures menjalankan semua fitur terdaftar dan mengembalikan tepat satu
