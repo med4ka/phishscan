@@ -9,13 +9,19 @@ import (
 	"strings"
 )
 
-// Config holds every tunable parameter: weights, thresholds, keywords, and brands.
+// Config holds every tunable parameter: weights, thresholds, keywords, brands, and lists.
 type Config struct {
 	Weights             map[string]int `json:"weights"`
 	MaxSubdomains       int            `json:"max_subdomains"`
 	PhishingKeywords    []string       `json:"phishing_keywords"`
 	ThresholdSuspicious int            `json:"threshold_suspicious"`
 	ThresholdPhishing   int            `json:"threshold_phishing"`
+	Version             int            `json:"version"`
+	Disabled            []string       `json:"disabled"`
+	RiskyTLDs           []string       `json:"risky_tlds"`
+	MaxURLLength        int            `json:"max_url_length"`
+	MaxHostHyphens      int            `json:"max_host_hyphens"`
+	Blacklist           []string       `json:"blacklist"`
 	Brands              []Brand        `json:"brands,omitempty"`
 }
 
@@ -26,6 +32,12 @@ type configFile struct {
 	PhishingKeywords    []string       `json:"phishing_keywords"`
 	ThresholdSuspicious int            `json:"threshold_suspicious"`
 	ThresholdPhishing   int            `json:"threshold_phishing"`
+	Version             *int           `json:"version"`
+	Disabled            []string       `json:"disabled"`
+	RiskyTLDs           []string       `json:"risky_tlds"`
+	MaxURLLength        *int           `json:"max_url_length"`
+	MaxHostHyphens      *int           `json:"max_host_hyphens"`
+	Blacklist           []string       `json:"blacklist"`
 	Brands              *[]Brand       `json:"brands,omitempty"`
 }
 
@@ -41,6 +53,19 @@ const (
 	minScore  = 0
 	maxScore  = 100
 )
+
+// Default risky-TLD and length limits used when the config omits them.
+const (
+	DefaultVersion        = 1
+	DefaultMaxURLLength   = 75
+	DefaultMaxHostHyphens = 3
+)
+
+// defaultRiskyTLDs is the risky TLD list used when the config omits risky_tlds.
+var defaultRiskyTLDs = []string{
+	"xyz", "top", "icu", "tk", "ml", "ga", "cf", "gq", "click", "buzz",
+	"cyou", "rest", "monster", "cam", "loan", "work", "zip",
+}
 
 // ErrInvalidConfig is the base error for every config validation failure.
 var ErrInvalidConfig = errors.New("config tidak valid")
@@ -83,6 +108,31 @@ func decodeConfig(data []byte) (Config, error) {
 		PhishingKeywords:    f.PhishingKeywords,
 		ThresholdSuspicious: f.ThresholdSuspicious,
 		ThresholdPhishing:   f.ThresholdPhishing,
+		Disabled:            f.Disabled,
+		RiskyTLDs:           f.RiskyTLDs,
+		Blacklist:           f.Blacklist,
+		Version:             DefaultVersion,
+		MaxURLLength:        DefaultMaxURLLength,
+		MaxHostHyphens:      DefaultMaxHostHyphens,
+	}
+	// Pointer fields: an absent key keeps the default, an explicit 0 stays 0 and fails validation.
+	if f.Version != nil {
+		cfg.Version = *f.Version
+	}
+	if f.MaxURLLength != nil {
+		cfg.MaxURLLength = *f.MaxURLLength
+	}
+	if f.MaxHostHyphens != nil {
+		cfg.MaxHostHyphens = *f.MaxHostHyphens
+	}
+	if cfg.Disabled == nil {
+		cfg.Disabled = []string{}
+	}
+	if cfg.RiskyTLDs == nil {
+		cfg.RiskyTLDs = append([]string{}, defaultRiskyTLDs...)
+	}
+	if cfg.Blacklist == nil {
+		cfg.Blacklist = []string{}
 	}
 	if f.Brands != nil {
 		cfg.Brands = *f.Brands
@@ -150,10 +200,58 @@ func (c Config) Validate() error {
 		return err
 	}
 
-	return nil
+	return c.validateLists()
 }
 
 // weightFor returns the configured weight for a feature ID, or zero when absent.
 func (c Config) weightFor(id string) int {
 	return c.Weights[id]
+}
+
+// validateLists checks version, disabled IDs, risky TLDs, limits, and blacklist entries.
+func (c Config) validateLists() error {
+	if c.Version < 1 {
+		return fmt.Errorf("%w: version = %d, harus >= 1", ErrInvalidConfig, c.Version)
+	}
+
+	known := make(map[string]struct{}, len(Features))
+	for _, f := range Features {
+		known[f.ID] = struct{}{}
+	}
+	for i, id := range c.Disabled {
+		if _, ok := known[id]; !ok {
+			return fmt.Errorf("%w: disabled[%d] = %q bukan ID fitur yang terdaftar", ErrInvalidConfig, i, id)
+		}
+	}
+
+	if c.MaxURLLength < 1 {
+		return fmt.Errorf("%w: max_url_length = %d, harus >= 1", ErrInvalidConfig, c.MaxURLLength)
+	}
+	if c.MaxHostHyphens < 1 {
+		return fmt.Errorf("%w: max_host_hyphens = %d, harus >= 1", ErrInvalidConfig, c.MaxHostHyphens)
+	}
+
+	for i, tld := range c.RiskyTLDs {
+		if tld == "" || tld != strings.TrimSpace(tld) || tld != strings.ToLower(tld) || strings.Contains(tld, ".") {
+			return fmt.Errorf("%w: risky_tlds[%d] = %q harus lowercase tanpa titik", ErrInvalidConfig, i, tld)
+		}
+	}
+
+	for i, entry := range c.Blacklist {
+		if entry == "" || entry != strings.TrimSpace(entry) || entry != strings.ToLower(entry) {
+			return fmt.Errorf("%w: blacklist[%d] = %q harus lowercase tanpa spasi", ErrInvalidConfig, i, entry)
+		}
+	}
+
+	return nil
+}
+
+// isDisabled reports whether a feature ID is turned off in this config.
+func (c Config) isDisabled(id string) bool {
+	for _, d := range c.Disabled {
+		if d == id {
+			return true
+		}
+	}
+	return false
 }

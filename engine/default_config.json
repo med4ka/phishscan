@@ -1,4 +1,5 @@
 {
+  "version": 1,
   "weights": {
     "F01": 25,
     "F02": 20,
@@ -12,6 +13,8 @@
     "F10": 100
   },
   "max_subdomains": 3,
+  "max_url_length": 75,
+  "max_host_hyphens": 3,
   "phishing_keywords": [
     "login",
     "signin",
@@ -28,6 +31,27 @@
     "promo",
     "claim"
   ],
+  "risky_tlds": [
+    "xyz",
+    "top",
+    "icu",
+    "tk",
+    "ml",
+    "ga",
+    "cf",
+    "gq",
+    "click",
+    "buzz",
+    "cyou",
+    "rest",
+    "monster",
+    "cam",
+    "loan",
+    "work",
+    "zip"
+  ],
+  "disabled": [],
+  "blacklist": [],
   "threshold_suspicious": 30,
   "threshold_phishing": 60
 }

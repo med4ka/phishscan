@@ -2,6 +2,9 @@ package engine
 
 import "sort"
 
+// disabledEvidence is the evidence text used when a feature is turned off in config.
+const disabledEvidence = "Fitur dinonaktifkan di konfigurasi."
+
 // Feature is one detection rule with a stable ID and an evaluation contract.
 type Feature struct {
 	ID   string
@@ -32,6 +35,16 @@ func runFeatures(features []Feature, p ParsedURL, cfg Config) []Finding {
 
 	findings := make([]Finding, 0, len(ordered))
 	for _, f := range ordered {
+		// A disabled feature skips Eval entirely and reports weight 0.
+		if cfg.isDisabled(f.ID) {
+			findings = append(findings, Finding{
+				ID:       f.ID,
+				Name:     f.Name,
+				Evidence: disabledEvidence,
+			})
+			continue
+		}
+
 		finding := f.Eval(p, cfg)
 		finding.ID = f.ID
 		finding.Name = f.Name

@@ -49,6 +49,44 @@ func TestRunFeaturesContract(t *testing.T) {
 	}
 }
 
+// TestRunFeaturesDisabled checks a disabled feature skips Eval and reports weight 0.
+func TestRunFeaturesDisabled(t *testing.T) {
+	t.Parallel()
+
+	called := false
+	features := []Feature{
+		{
+			ID: "F01", Name: "pertama",
+			Eval: func(ParsedURL, Config) Finding {
+				called = true
+				return Finding{Triggered: true, Evidence: "e1"}
+			},
+		},
+	}
+
+	cfg := Config{Weights: map[string]int{"F01": 25}, Disabled: []string{"F01"}}
+	got := runFeatures(features, ParsedURL{}, cfg)
+
+	if called {
+		t.Error("Eval dipanggil untuk fitur yang dinonaktifkan")
+	}
+	if len(got) != 1 {
+		t.Fatalf("len(findings) = %d, ingin 1", len(got))
+	}
+	if got[0].Triggered {
+		t.Error("Triggered = true, ingin false untuk fitur nonaktif")
+	}
+	if got[0].Weight != 0 {
+		t.Errorf("Weight = %d, ingin 0", got[0].Weight)
+	}
+	if got[0].Evidence != disabledEvidence {
+		t.Errorf("Evidence = %q, ingin %q", got[0].Evidence, disabledEvidence)
+	}
+	if got[0].ID != "F01" || got[0].Name != "pertama" {
+		t.Errorf("finding = %+v, ingin ID dan Name dari registry", got[0])
+	}
+}
+
 // TestRunFeaturesRegistered checks the real registry holds exactly F01-F06 in ID order.
 func TestRunFeaturesRegistered(t *testing.T) {
 	t.Parallel()

@@ -68,6 +68,25 @@ func TestDefaultConfig(t *testing.T) {
 	if !ovo.Strict {
 		t.Error("OVO.Strict = false, ingin true")
 	}
+
+	if cfg.Version != DefaultVersion {
+		t.Errorf("Version = %d, ingin %d", cfg.Version, DefaultVersion)
+	}
+	if cfg.MaxURLLength != DefaultMaxURLLength {
+		t.Errorf("MaxURLLength = %d, ingin %d", cfg.MaxURLLength, DefaultMaxURLLength)
+	}
+	if cfg.MaxHostHyphens != DefaultMaxHostHyphens {
+		t.Errorf("MaxHostHyphens = %d, ingin %d", cfg.MaxHostHyphens, DefaultMaxHostHyphens)
+	}
+	if len(cfg.Disabled) != 0 {
+		t.Errorf("Disabled = %v, ingin kosong", cfg.Disabled)
+	}
+	if len(cfg.Blacklist) != 0 {
+		t.Errorf("Blacklist = %v, ingin kosong", cfg.Blacklist)
+	}
+	if !slices.Contains(cfg.RiskyTLDs, "xyz") || !slices.Contains(cfg.RiskyTLDs, "top") {
+		t.Errorf("RiskyTLDs = %v, ingin memuat xyz dan top", cfg.RiskyTLDs)
+	}
 }
 
 // findBrand returns the brand with the given name.
@@ -110,7 +129,8 @@ func TestLoadConfig(t *testing.T) {
 	dir := t.TempDir()
 
 	valid := `{
-	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30},
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+	              "F07": 10, "F08": 10, "F09": 5, "F10": 100},
 	  "max_subdomains": 3,
 	  "phishing_keywords": ["login"],
 	  "threshold_suspicious": 30,
@@ -140,6 +160,91 @@ func TestLoadConfig(t *testing.T) {
 	}
 }
 
+// TestDecodeConfigDefaults checks omitted new keys fall back to documented defaults.
+func TestDecodeConfigDefaults(t *testing.T) {
+	t.Parallel()
+
+	const data = `{
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+	              "F07": 10, "F08": 10, "F09": 5, "F10": 100},
+	  "max_subdomains": 3,
+	  "phishing_keywords": ["login"],
+	  "threshold_suspicious": 30,
+	  "threshold_phishing": 60
+	}`
+	cfg, err := decodeConfig([]byte(data))
+	if err != nil {
+		t.Fatalf("decodeConfig() error: %v", err)
+	}
+
+	if cfg.Version != DefaultVersion {
+		t.Errorf("Version = %d, ingin %d", cfg.Version, DefaultVersion)
+	}
+	if cfg.MaxURLLength != DefaultMaxURLLength {
+		t.Errorf("MaxURLLength = %d, ingin %d", cfg.MaxURLLength, DefaultMaxURLLength)
+	}
+	if cfg.MaxHostHyphens != DefaultMaxHostHyphens {
+		t.Errorf("MaxHostHyphens = %d, ingin %d", cfg.MaxHostHyphens, DefaultMaxHostHyphens)
+	}
+	if !slices.Equal(cfg.RiskyTLDs, defaultRiskyTLDs) {
+		t.Errorf("RiskyTLDs = %v, ingin default %v", cfg.RiskyTLDs, defaultRiskyTLDs)
+	}
+	if len(cfg.Disabled) != 0 {
+		t.Errorf("Disabled = %v, ingin kosong", cfg.Disabled)
+	}
+	if len(cfg.Blacklist) != 0 {
+		t.Errorf("Blacklist = %v, ingin kosong", cfg.Blacklist)
+	}
+}
+
+// TestDecodeConfigExplicitValues checks explicit keys override defaults and explicit 0 is rejected.
+func TestDecodeConfigExplicitValues(t *testing.T) {
+	t.Parallel()
+
+	const data = `{
+	  "version": 2,
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+	              "F07": 10, "F08": 10, "F09": 5, "F10": 100},
+	  "max_subdomains": 3,
+	  "max_url_length": 120,
+	  "max_host_hyphens": 5,
+	  "risky_tlds": ["abc"],
+	  "disabled": ["F03"],
+	  "blacklist": ["evil.com"],
+	  "phishing_keywords": ["login"],
+	  "threshold_suspicious": 30,
+	  "threshold_phishing": 60
+	}`
+	cfg, err := decodeConfig([]byte(data))
+	if err != nil {
+		t.Fatalf("decodeConfig() error: %v", err)
+	}
+	if cfg.Version != 2 || cfg.MaxURLLength != 120 || cfg.MaxHostHyphens != 5 {
+		t.Errorf("cfg = %+v, ingin nilai dari file", cfg)
+	}
+	if !slices.Equal(cfg.RiskyTLDs, []string{"abc"}) {
+		t.Errorf("RiskyTLDs = %v, ingin [abc]", cfg.RiskyTLDs)
+	}
+	if !slices.Equal(cfg.Disabled, []string{"F03"}) {
+		t.Errorf("Disabled = %v, ingin [F03]", cfg.Disabled)
+	}
+	if !slices.Equal(cfg.Blacklist, []string{"evil.com"}) {
+		t.Errorf("Blacklist = %v, ingin [evil.com]", cfg.Blacklist)
+	}
+
+	const zeroLength = `{
+	  "max_url_length": 0,
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+	              "F07": 10, "F08": 10, "F09": 5, "F10": 100},
+	  "phishing_keywords": ["login"],
+	  "threshold_suspicious": 30,
+	  "threshold_phishing": 60
+	}`
+	if _, err := decodeConfig([]byte(zeroLength)); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("decodeConfig() error = %v, ingin ErrInvalidConfig", err)
+	}
+}
+
 // TestLoadConfigCustomBrands checks that a "brands" key replaces the defaults instead of merging.
 func TestLoadConfigCustomBrands(t *testing.T) {
 	t.Parallel()
@@ -147,7 +252,8 @@ func TestLoadConfigCustomBrands(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "brands.json")
 	const data = `{
-	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30},
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+	              "F07": 10, "F08": 10, "F09": 5, "F10": 100},
 	  "max_subdomains": 3,
 	  "phishing_keywords": ["login"],
 	  "threshold_suspicious": 30,
@@ -187,11 +293,18 @@ func TestConfigValidate(t *testing.T) {
 		return Config{
 			Weights: map[string]int{
 				"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+				"F07": 10, "F08": 10, "F09": 5, "F10": 100,
 			},
 			MaxSubdomains:       3,
 			PhishingKeywords:    []string{"login"},
 			ThresholdSuspicious: 30,
 			ThresholdPhishing:   60,
+			Version:             DefaultVersion,
+			Disabled:            []string{},
+			RiskyTLDs:           []string{"xyz"},
+			MaxURLLength:        DefaultMaxURLLength,
+			MaxHostHyphens:      DefaultMaxHostHyphens,
+			Blacklist:           []string{},
 			Brands: []Brand{
 				{
 					Name:            "BCA",
@@ -305,6 +418,56 @@ func TestConfigValidate(t *testing.T) {
 				c.Brands[0].OfficialDomains = nil
 			},
 			wantErr: true, wantSub: "official_domains",
+		},
+		{
+			name:    "version nol",
+			mutate:  func(c *Config) { c.Version = 0 },
+			wantErr: true, wantSub: "version",
+		},
+		{
+			name:    "disabled bukan ID fitur",
+			mutate:  func(c *Config) { c.Disabled = []string{"F99"} },
+			wantErr: true, wantSub: "disabled",
+		},
+		{
+			name:    "disabled ID terdaftar boleh",
+			mutate:  func(c *Config) { c.Disabled = []string{"F01", "F05"} },
+			wantErr: false,
+		},
+		{
+			name:    "max_url_length nol",
+			mutate:  func(c *Config) { c.MaxURLLength = 0 },
+			wantErr: true, wantSub: "max_url_length",
+		},
+		{
+			name:    "max_host_hyphens nol",
+			mutate:  func(c *Config) { c.MaxHostHyphens = -1 },
+			wantErr: true, wantSub: "max_host_hyphens",
+		},
+		{
+			name:    "risky tld berhuruf besar",
+			mutate:  func(c *Config) { c.RiskyTLDs = []string{"XYZ"} },
+			wantErr: true, wantSub: "risky_tlds",
+		},
+		{
+			name:    "risky tld mengandung titik",
+			mutate:  func(c *Config) { c.RiskyTLDs = []string{"co.id"} },
+			wantErr: true, wantSub: "risky_tlds",
+		},
+		{
+			name:    "risky tld kosong di list",
+			mutate:  func(c *Config) { c.RiskyTLDs = []string{""} },
+			wantErr: true, wantSub: "risky_tlds",
+		},
+		{
+			name:    "blacklist berhuruf besar",
+			mutate:  func(c *Config) { c.Blacklist = []string{"Evil.COM"} },
+			wantErr: true, wantSub: "blacklist",
+		},
+		{
+			name:    "blacklist kosong di list",
+			mutate:  func(c *Config) { c.Blacklist = []string{""} },
+			wantErr: true, wantSub: "blacklist",
 		},
 	}
 
