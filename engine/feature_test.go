@@ -108,10 +108,10 @@ func TestRunFeaturesRegistered(t *testing.T) {
 		}
 
 		got := RunFeatures(p, cfg)
-		if len(got) != 7 {
-			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 7", raw, len(got))
+		if len(got) != 8 {
+			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 8", raw, len(got))
 		}
-		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05", "F06", "F07"} {
+		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08"} {
 			if got[i].ID != wantID {
 				t.Errorf("RunFeatures(%q)[%d].ID = %q, ingin %q", raw, i, got[i].ID, wantID)
 			}
@@ -135,7 +135,9 @@ func TestGoldenFindingSet(t *testing.T) {
 		raw  string
 		want []string // triggered IDs, ascending
 	}{
-		{raw: "http://192.168.1.5/login", want: []string{"F01", "F04"}},
+		{raw: "http://192.168.1.5/login", want: []string{"F01", "F04", "F08"}},
+		{raw: "http://google.com@evil.com/login", want: []string{"F02", "F04", "F08"}},
+		{raw: "http://bca-verifikasi-akun.xyz/login", want: []string{"F04", "F06", "F07", "F08"}},
 		{raw: "https://www.bca.co.id", want: []string{}},
 	}
 
