@@ -62,6 +62,7 @@ func Parse(raw string) (ParsedURL, error) {
 		p.SchemeAdded = true
 	}
 	input = normalizeAuthoritySlashes(input)
+	input = decodeHostEscapes(input)
 
 	u, err := url.Parse(input)
 	if err != nil {
@@ -129,6 +130,53 @@ func firstControlChar(s string) int {
 		}
 	}
 	return -1
+}
+
+// decodeHostEscapes percent-decodes the host so browsers and the engine see the same host.
+func decodeHostEscapes(input string) string {
+	start := strings.Index(input, "://")
+	if start < 0 {
+		return input
+	}
+	start += 3
+	end := len(input)
+	if j := strings.IndexAny(input[start:], "/?#"); j >= 0 {
+		end = start + j
+	}
+
+	authority := input[start:end]
+	if !strings.Contains(authority, "%") {
+		return input
+	}
+
+	at := strings.LastIndex(authority, "@")
+	userinfo, hostport := authority[:at+1], authority[at+1:]
+
+	hostPart, portPart := hostport, ""
+	if strings.HasPrefix(hostport, "[") {
+		if k := strings.Index(hostport, "]"); k >= 0 {
+			hostPart, portPart = hostport[:k+1], hostport[k+1:]
+		}
+	} else if strings.Count(hostport, ":") == 1 {
+		if k := strings.Index(hostport, ":"); k >= 0 {
+			hostPart, portPart = hostport[:k], hostport[k:]
+		}
+	}
+	if !strings.Contains(hostPart, "%") {
+		return input
+	}
+
+	decoded, err := url.PathUnescape(hostPart)
+	// Any structural character would move the boundary silently, so keep the raw input on doubt.
+	if err != nil || decoded == "" || strings.ContainsAny(decoded, "/?#@:\\ ") || hasControlByte(decoded) {
+		return input
+	}
+	return input[:start] + userinfo + decoded + portPart + input[end:]
+}
+
+// hasControlByte reports whether s contains a byte below 0x20 or DEL.
+func hasControlByte(s string) bool {
+	return firstControlChar(s) >= 0
 }
 
 // normalizeAuthoritySlashes turns backslashes in the authority into slashes, like browsers do.

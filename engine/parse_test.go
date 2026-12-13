@@ -526,6 +526,44 @@ func TestParseIDNHost(t *testing.T) {
 	})
 }
 
+// TestParseHostEscapes checks that percent-escaped hosts are decoded like browsers do.
+func TestParseHostEscapes(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		raw      string
+		wantHost string
+		wantErr  bool
+	}{
+		{raw: "http://bca.co.id%2eevil.com/", wantHost: "bca.co.id.evil.com"},
+		{raw: "http://%41.com/", wantHost: "a.com"},
+		{raw: "http://ｅｖｉｌ.com/", wantHost: "evil.com"},
+		{raw: "http://user%40name@evil.com/", wantHost: "evil.com"},
+		{raw: "http://evil.com%2F@bca.co.id/", wantHost: "bca.co.id"},
+		{raw: "http://evil.com%3A8080/", wantErr: true},
+		{raw: "http://evil.com%00.com/", wantErr: true},
+		{raw: "http://bad%zz.com/", wantErr: true},
+		{raw: "http://bca.co.id%2eevil.com%2fpath", wantErr: true},
+	}
+
+	for _, tc := range tests {
+		got, err := Parse(tc.raw)
+		if tc.wantErr {
+			if err == nil {
+				t.Errorf("Parse(%q) error = nil, ingin error", tc.raw)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("Parse(%q) error tak terduga: %v", tc.raw, err)
+			continue
+		}
+		if got.Host != tc.wantHost {
+			t.Errorf("Parse(%q).Host = %q, ingin %q", tc.raw, got.Host, tc.wantHost)
+		}
+	}
+}
+
 // TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()
