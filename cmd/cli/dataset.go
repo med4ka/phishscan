@@ -30,7 +30,7 @@ func datasetCommand(args []string) error {
 		}
 		return nil
 	case "build":
-		return fmt.Errorf("subperintah build belum tersedia")
+		return buildDataset(args[1:])
 	default:
 		return fmt.Errorf("subperintah dataset %q tidak dikenal\n\n%s", sub, usage)
 	}

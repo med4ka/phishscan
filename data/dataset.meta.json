@@ -1,0 +1,114 @@
+{
+  "seed": 42,
+  "args": {
+    "src": "data/raw/PhiUSIIL_Phishing_URL_Dataset.csv",
+    "url_col": "URL",
+    "label_col": "label",
+    "phish_value": "0",
+    "legit_value": "1",
+    "tranco": "",
+    "n_tranco": 0,
+    "manual": "data/manual.csv",
+    "n_phish": 500,
+    "n_legit": 500,
+    "seed": 42,
+    "out": "data/dataset.csv"
+  },
+  "inputs_sha256": {
+    "manual": "56206d8f357e77b53c7b7c52675e1131fa92e960bc60b5b9161e0929c4ad924a",
+    "src": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6"
+  },
+  "counts": [
+    {
+      "label": "legit",
+      "split": "test",
+      "source": "manual",
+      "synthetic": false,
+      "rows": 16
+    },
+    {
+      "label": "legit",
+      "split": "test",
+      "source": "src",
+      "synthetic": false,
+      "rows": 250
+    },
+    {
+      "label": "legit",
+      "split": "tune",
+      "source": "manual",
+      "synthetic": false,
+      "rows": 16
+    },
+    {
+      "label": "legit",
+      "split": "tune",
+      "source": "src",
+      "synthetic": false,
+      "rows": 250
+    },
+    {
+      "label": "phishing",
+      "split": "test",
+      "source": "manual-synthetic",
+      "synthetic": true,
+      "rows": 15
+    },
+    {
+      "label": "phishing",
+      "split": "test",
+      "source": "src",
+      "synthetic": false,
+      "rows": 250
+    },
+    {
+      "label": "phishing",
+      "split": "tune",
+      "source": "manual-synthetic",
+      "synthetic": true,
+      "rows": 16
+    },
+    {
+      "label": "phishing",
+      "split": "tune",
+      "source": "src",
+      "synthetic": false,
+      "rows": 250
+    }
+  ],
+  "dropped": {
+    "duplikat": 1825,
+    "gagal_parse": 0,
+    "label_asing": 0
+  },
+  "path_percent": [
+    {
+      "label": "legit",
+      "split": "test",
+      "rows": 266,
+      "with_path": 16,
+      "percent": 6.02
+    },
+    {
+      "label": "legit",
+      "split": "tune",
+      "rows": 266,
+      "with_path": 15,
+      "percent": 5.64
+    },
+    {
+      "label": "phishing",
+      "split": "test",
+      "rows": 265,
+      "with_path": 74,
+      "percent": 27.92
+    },
+    {
+      "label": "phishing",
+      "split": "tune",
+      "rows": 266,
+      "with_path": 79,
+      "percent": 29.7
+    }
+  ]
+}

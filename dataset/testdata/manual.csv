@@ -1,0 +1,4 @@
+url,label,source,synthetic
+https://manual-legit.example/login,legit,manual,false
+https://manual-legit2.example/,legit,manual,false
+http://manual-phish.example/verify,phishing,manual-synthetic,true

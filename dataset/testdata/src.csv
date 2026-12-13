@@ -1,0 +1,13 @@
+url,label,note
+https://a-phish.example/login,0,satu
+http://b-phish.example/verify,0,dua
+http://c-phish.example/akun,0,tiga
+http://d-phish.example/secure,0,empat
+http://e-phish.example/update,0,lima
+http://f-phish.example/signin,0,enam
+https://legit-one.example/,1,satu
+https://legit-two.example/about,1,dua
+https://legit-three.example/contact,1,tiga
+https://legit-four.example/,1,empat
+https://legit-five.example/pricing,1,lima
+https://legit-six.example/help,1,enam

@@ -1,0 +1,10 @@
+url,label
+https://Phish.Example/login,0
+https://phish.example/login,0
+https://phish.example/login/,0
+http://,0
+not a url,0
+https://Legit.Example/,1
+https://legit.example,1
+https://legit.example/page,1
+https://odd-label.example/,2
