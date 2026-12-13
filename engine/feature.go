@@ -14,7 +14,9 @@ type Feature struct {
 // RunFeatures selalu mengurutkan hasil berdasarkan ID.
 //
 // Fitur ditambahkan bertahap; F05-F10 belum diimplementasikan.
-var Features = []Feature{}
+var Features = []Feature{
+	featureF01,
+}
 
 // RunFeatures menjalankan semua fitur terdaftar dan mengembalikan tepat satu
 // Finding per fitur, urut berdasarkan ID, termasuk yang tidak terpicu.

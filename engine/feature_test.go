@@ -48,14 +48,14 @@ func TestRunFeaturesContract(t *testing.T) {
 	}
 }
 
-// TestRunFeaturesNilRegistry memastikan registry kosong menghasilkan slice
+// TestRunFeaturesEmptyRegistry memastikan registry kosong menghasilkan slice
 // kosong non-nil (JSON [] bukan null).
-func TestRunFeaturesNilRegistry(t *testing.T) {
+func TestRunFeaturesEmptyRegistry(t *testing.T) {
 	t.Parallel()
 
-	got := RunFeatures(ParsedURL{}, Config{})
+	got := runFeatures(nil, ParsedURL{}, Config{})
 	if got == nil {
-		t.Fatal("RunFeatures() = nil, ingin slice non-nil")
+		t.Fatal("runFeatures() = nil, ingin slice non-nil")
 	}
 	if len(got) != 0 {
 		t.Fatalf("len(findings) = %d, ingin 0", len(got))
