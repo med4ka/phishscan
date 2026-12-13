@@ -1,6 +1,9 @@
 package engine
 
-import "testing"
+import (
+	"strconv"
+	"testing"
+)
 
 // TestScore checks that only triggered findings count and the total clamps to 0..100.
 func TestScore(t *testing.T) {
@@ -67,7 +70,7 @@ func TestLabel(t *testing.T) {
 	}
 
 	for _, tc := range tests {
-		t.Run(tc.want, func(t *testing.T) {
+		t.Run(strconv.Itoa(tc.score), func(t *testing.T) {
 			t.Parallel()
 
 			if got := label(tc.score, cfg); got != tc.want {
