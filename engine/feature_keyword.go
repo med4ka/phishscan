@@ -6,27 +6,26 @@ import (
 	"strings"
 )
 
-// featureF04 mendeteksi kata pancingan dari config pada label host dan path.
-// Satu trigger saja (bobot tetap), bukan per kata.
+// featureF04 flags configured phishing keywords found in the host or path.
 var featureF04 = Feature{
 	ID:   "F04",
 	Name: "Kata pancingan",
 	Eval: evalF04,
 }
 
-// keywordHit mencatat satu kata pancingan yang cocok beserta lokasinya.
+// keywordHit records one matched keyword and where it was found.
 type keywordHit struct {
 	keyword  string
-	location string // "host" atau "path"
+	location string
 }
 
+// evalF04 returns a Finding when any phishing keyword appears in host or path.
 func evalF04(p ParsedURL, cfg Config) Finding {
 	match := matchKeywords(p, cfg.PhishingKeywords)
 	if len(match) == 0 {
 		return Finding{}
 	}
 
-	// Kelompokkan per lokasi agar evidence tetap satu kalimat yang enak dibaca.
 	var hostHits, pathHits []string
 	for _, m := range match {
 		if m.location == "host" {
@@ -49,11 +48,9 @@ func evalF04(p ParsedURL, cfg Config) Finding {
 		strings.Join(parts, " dan "))}
 }
 
-// matchKeywords mencocokkan setiap keyword secara case-insensitive sebagai
-// substring, lalu mengembalikan hit unik (keyword + lokasi) yang terurut.
+// matchKeywords returns unique keyword hits, case-insensitive, host hits first.
 func matchKeywords(p ParsedURL, keywords []string) []keywordHit {
-	// Host dibandingkan dalam bentuk unicode supaya keyword beraksen (mis.
-	// "verifikasi") tetap bisa cocok walau host tersimpan sebagai punycode.
+	// Compare against the unicode host so accented keywords still match punycode.
 	host := strings.ToLower(p.HostUnicode)
 	path := strings.ToLower(p.Path)
 
@@ -70,7 +67,6 @@ func matchKeywords(p ParsedURL, keywords []string) []keywordHit {
 		}
 	}
 
-	// Urutkan agar evidence deterministik: lokasi host dulu, lalu alfabetis.
 	sort.Slice(hits, func(i, j int) bool {
 		if hits[i].location != hits[j].location {
 			return hits[i].location == "host"

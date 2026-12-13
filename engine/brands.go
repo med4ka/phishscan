@@ -7,25 +7,21 @@ import (
 	"strings"
 )
 
-// Brand adalah satu merek yang sering ditiru phishing. OfficialDomains berisi
-// registered domain (eTLD+1) saja, bukan URL atau subdomain.
-//
-// Strict=true berarti aliasnya kata umum yang lazim muncul di path sah
-// (mis. "dana" di /dana/pensiun); F06 hanya mencocokkannya di host.
+// Brand is one commonly impersonated brand with its aliases and official domains.
 type Brand struct {
 	Name            string   `json:"name"`
 	Category        string   `json:"category"`
 	Aliases         []string `json:"aliases"`
 	OfficialDomains []string `json:"official_domains"`
-	Strict          bool     `json:"strict"`
+	Strict          bool     `json:"strict"` // true means aliases are common words that may only match in the host
 }
 
-// brandsJSON adalah daftar brand Indonesia + global yang ikut ter-compile.
+// brandsJSON is the embedded default brand list compiled into the binary.
 //
 //go:embed brands.json
 var brandsJSON []byte
 
-// defaultBrands men-decode brands.json embedded menjadi slice baru.
+// defaultBrands decodes the embedded brands.json into a fresh slice.
 func defaultBrands() ([]Brand, error) {
 	brands, err := decodeBrands(brandsJSON)
 	if err != nil {
@@ -34,7 +30,7 @@ func defaultBrands() ([]Brand, error) {
 	return brands, nil
 }
 
-// decodeBrands men-decode array brand dan menolak field asing.
+// decodeBrands decodes a brand array and rejects unknown fields.
 func decodeBrands(data []byte) ([]Brand, error) {
 	var brands []Brand
 	dec := json.NewDecoder(strings.NewReader(string(data)))
@@ -45,7 +41,7 @@ func decodeBrands(data []byte) ([]Brand, error) {
 	return brands, nil
 }
 
-// isOfficial melaporkan apakah domain adalah salah satu official_domains.
+// isOfficial reports whether domain is one of the brand's official domains.
 func (b Brand) isOfficial(domain string) bool {
 	for _, d := range b.OfficialDomains {
 		if d == domain {
@@ -55,7 +51,7 @@ func (b Brand) isOfficial(domain string) bool {
 	return false
 }
 
-// hasAlias melaporkan apakah token sama persis dengan salah satu alias.
+// hasAlias reports whether token equals one of the brand aliases.
 func (b Brand) hasAlias(token string) bool {
 	for _, a := range b.Aliases {
 		if a == token {
@@ -65,9 +61,7 @@ func (b Brand) hasAlias(token string) bool {
 	return false
 }
 
-// validateBrands memeriksa invariant daftar brand: nama terisi, minimal satu
-// alias dan satu domain resmi, alias hanya a-z0-9, dan tidak ada alias yang
-// dipakai dua brand (alias ganda membuat F06 ambigu).
+// validateBrands checks brand invariants: names, aliases, and unique official domains.
 func (c Config) validateBrands() error {
 	if len(c.Brands) == 0 {
 		return fmt.Errorf("%w: brands kosong", ErrInvalidConfig)
@@ -105,7 +99,7 @@ func (c Config) validateBrands() error {
 	return nil
 }
 
-// isLowerAlnum melaporkan apakah s hanya berisi a-z dan 0-9 serta tidak kosong.
+// isLowerAlnum reports whether s is non-empty and contains only a-z and 0-9.
 func isLowerAlnum(s string) bool {
 	if s == "" {
 		return false

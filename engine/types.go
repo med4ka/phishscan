@@ -1,20 +1,16 @@
-// Package engine berisi logika deteksi phishing yang murni dan deterministik:
-// input berupa URL string, output berupa hasil analisis. Tidak ada akses
-// jaringan maupun filesystem di package ini (lihat rules.md bagian B.1).
+// Package engine contains the pure, deterministic phishing heuristics (no network, no filesystem).
 package engine
 
-// Finding merepresentasikan hasil evaluasi satu fitur heuristik (F01-F10).
-// Kontrak ini dibekukan oleh design.md bagian 3.
+// Finding is the result of evaluating one heuristic feature, as frozen in design.md.
 type Finding struct {
-	ID        string `json:"id"`   // "F05"
-	Name      string `json:"name"` // "Typosquatting brand"
+	ID        string `json:"id"`   // e.g. "F05"
+	Name      string `json:"name"` // e.g. "Typosquatting brand"
 	Triggered bool   `json:"triggered"`
-	Weight    int    `json:"weight"`   // bobot yang berlaku
-	Evidence  string `json:"evidence"` // "bcaa.co.id mirip 'bca' (jarak 1), domain resmi: bca.co.id"
+	Weight    int    `json:"weight"`   // effective weight from config
+	Evidence  string `json:"evidence"` // human-readable reason, in Indonesian
 }
 
-// Result adalah keluaran lengkap satu pemindaian URL. Kontrak ini dibekukan
-// oleh design.md bagian 3.
+// Result is the full output of one URL scan, as frozen in design.md.
 type Result struct {
 	URL       string    `json:"url"`
 	Score     int       `json:"score"`
@@ -23,24 +19,20 @@ type Result struct {
 	ConfigVer int       `json:"config_ver"`
 }
 
-// ParsedURL adalah hasil normalisasi URL sebelum fitur dijalankan.
-//
-// Host selalu bentuk punycode dan lowercase tanpa trailing dot, sedangkan
-// HostUnicode menyimpan bentuk asli yang bisa dibaca manusia (berguna untuk
-// evidence dan tampilan dashboard).
+// ParsedURL is a normalized URL with punycode Host and human-readable HostUnicode.
 type ParsedURL struct {
-	Raw              string   `json:"raw"`                // input apa adanya
-	Scheme           string   `json:"scheme"`             // lowercase, mis. "https"
-	SchemeAdded      bool     `json:"scheme_added"`       // true bila skema disintesis oleh Parse
-	UserInfo         string   `json:"userinfo,omitempty"` // bagian sebelum '@' apa adanya
-	Host             string   `json:"host"`               // punycode + lowercase, tanpa trailing dot
-	HostUnicode      string   `json:"host_unicode"`       // bentuk unicode untuk tampilan
-	Port             string   `json:"port,omitempty"`     // string agar "tidak ada port" != "port 0"
-	IsIPHost         bool     `json:"is_ip_host"`         // true untuk IPv4/IPv6 literal
-	RegisteredDomain string   `json:"registered_domain"`  // eTLD+1; fallback ke Host bila publicsuffix gagal
-	TLD              string   `json:"tld"`                // public suffix (mis. "co.id", "xyz"); kosong untuk IP/localhost
-	Subdomains       []string `json:"subdomains"`         // label di kiri RegisteredDomain, urut kiri ke kanan
+	Raw              string   `json:"raw"`                // input exactly as given
+	Scheme           string   `json:"scheme"`             // lowercase, e.g. "https"
+	SchemeAdded      bool     `json:"scheme_added"`       // true when Parse synthesized the scheme
+	UserInfo         string   `json:"userinfo,omitempty"` // raw text before '@'
+	Host             string   `json:"host"`               // punycode, lowercase, no trailing dot
+	HostUnicode      string   `json:"host_unicode"`       // unicode form for display
+	Port             string   `json:"port,omitempty"`     // string so "no port" differs from "port 0"
+	IsIPHost         bool     `json:"is_ip_host"`         // true for IPv4/IPv6 literals
+	RegisteredDomain string   `json:"registered_domain"`  // eTLD+1, falling back to Host
+	TLD              string   `json:"tld"`                // public suffix; empty for IP or localhost
+	Subdomains       []string `json:"subdomains"`         // labels left of RegisteredDomain
 	Path             string   `json:"path"`
-	Query            string   `json:"query,omitempty"` // tanpa '?', mentah (belum di-decode)
-	HasAt            bool     `json:"has_at"`          // ada userinfo / '@' sebelum host
+	Query            string   `json:"query,omitempty"` // raw, without '?', not decoded
+	HasAt            bool     `json:"has_at"`          // userinfo or '@' before the host
 }

@@ -8,8 +8,7 @@ import (
 	"testing"
 )
 
-// expected memuat field ParsedURL yang diperiksa per kasus. Semua field kontrak
-// ikut dibandingkan supaya regresi normalisasi tidak lolos diam-diam.
+// expected holds the ParsedURL fields checked per case.
 type expected struct {
 	scheme      string
 	schemeAdded bool
@@ -26,20 +25,21 @@ type expected struct {
 	hasAt       bool
 }
 
+// TestParse checks URL normalization across schemes, hosts, ports, and errors.
 func TestParse(t *testing.T) {
 	t.Parallel()
 
 	const (
 		punycodeApple = "xn--80ak6aa92e.com"
-		unicodeApple  = "аррӏе.com" // huruf Cyrillic yang menyerupai "apple"
+		unicodeApple  = "аррӏе.com" // Cyrillic letters that resemble "apple"
 	)
 
 	tests := []struct {
 		name       string
 		raw        string
 		want       expected
-		wantErr    error // error spesifik yang diharapkan (via errors.Is)
-		wantAnyErr bool  // true bila jenis error tidak dipatok
+		wantErr    error // specific expected error, via errors.Is
+		wantAnyErr bool  // true when the error type is not pinned
 	}{
 		{
 			name: "https dengan subdomain dan path",
@@ -189,7 +189,6 @@ func TestParse(t *testing.T) {
 			},
 		},
 
-		// Kasus error.
 		{name: "string kosong", raw: "", wantErr: ErrEmptyURL},
 		{name: "hanya spasi", raw: "   ", wantErr: ErrEmptyURL},
 		{name: "tab dan newline", raw: "\t\n ", wantErr: ErrEmptyURL},
@@ -273,8 +272,7 @@ func TestParse(t *testing.T) {
 	}
 }
 
-// TestParseSubdomainsJSONNonNull memastikan Subdomains selalu serialize
-// sebagai [] (bukan null) walau tidak ada subdomain.
+// TestParseSubdomainsJSONNonNull checks that Subdomains serializes as [] and never null.
 func TestParseSubdomainsJSONNonNull(t *testing.T) {
 	t.Parallel()
 
@@ -301,14 +299,14 @@ func TestParseSubdomainsJSONNonNull(t *testing.T) {
 	}
 }
 
-// TestParseMalformed memastikan input yang tidak bisa diparse ditolak tanpa panic.
+// TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()
 
 	for _, raw := range []string{
-		"http://exa mple.com",   // spasi di host
-		"http://exa%20mple.com", // escape ilegal di host
-		"http://exa[mple.com",   // kurung siku tidak berpasangan
+		"http://exa mple.com",   // space in host
+		"http://exa%20mple.com", // illegal escape in host
+		"http://exa[mple.com",   // unbalanced bracket
 	} {
 		if got, err := Parse(raw); err == nil {
 			t.Errorf("Parse(%q) = %+v, ingin error", raw, got)
@@ -316,7 +314,7 @@ func TestParseMalformed(t *testing.T) {
 	}
 }
 
-// TestParseDeterministic memastikan Parse murni: input sama, hasil sama.
+// TestParseDeterministic checks that Parse is pure: same input, same output.
 func TestParseDeterministic(t *testing.T) {
 	t.Parallel()
 

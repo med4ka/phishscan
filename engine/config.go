@@ -9,9 +9,7 @@ import (
 	"strings"
 )
 
-// Config menampung semua parameter yang boleh diubah tanpa menyentuh kode
-// fitur: bobot per fitur, ambang subdomain, daftar kata pancingan, daftar
-// brand, dan threshold label (rules.md B.4).
+// Config holds every tunable parameter: weights, thresholds, keywords, and brands.
 type Config struct {
 	Weights             map[string]int `json:"weights"`
 	MaxSubdomains       int            `json:"max_subdomains"`
@@ -21,9 +19,7 @@ type Config struct {
 	Brands              []Brand        `json:"brands,omitempty"`
 }
 
-// configFile adalah bentuk file config di disk. Brands memakai pointer supaya
-// bisa membedakan "key tidak ada" (pakai brand default) dari "key ada tapi
-// kosong" (config tidak valid).
+// configFile is the on-disk config shape; Brands is a pointer to tell absent from empty.
 type configFile struct {
 	Weights             map[string]int `json:"weights"`
 	MaxSubdomains       int            `json:"max_subdomains"`
@@ -33,13 +29,12 @@ type configFile struct {
 	Brands              *[]Brand       `json:"brands,omitempty"`
 }
 
-// defaultConfigJSON adalah konfigurasi baseline yang ikut ter-compile ke
-// binary, sehingga CLI dan server selalu punya config tanpa file eksternal.
+// defaultConfigJSON is the baseline config compiled into the binary via go:embed.
 //
 //go:embed default_config.json
 var defaultConfigJSON []byte
 
-// nilai batas yang dipakai validasi.
+// minWeight, maxWeight, minScore, and maxScore bound weights and scores.
 const (
 	minWeight = 0
 	maxWeight = 100
@@ -47,12 +42,10 @@ const (
 	maxScore  = 100
 )
 
-// ErrInvalidConfig adalah error dasar untuk semua kegagalan validasi config.
+// ErrInvalidConfig is the base error for every config validation failure.
 var ErrInvalidConfig = errors.New("config tidak valid")
 
-// DefaultConfig mengembalikan config baseline hasil decode default_config.json.
-// Map dan slice baru dialokasikan tiap panggilan, jadi pemanggil bebas
-// memodifikasinya tanpa merusak config default.
+// DefaultConfig returns a fresh baseline Config decoded from default_config.json.
 func DefaultConfig() (Config, error) {
 	cfg, err := decodeConfig(defaultConfigJSON)
 	if err != nil {
@@ -61,7 +54,7 @@ func DefaultConfig() (Config, error) {
 	return cfg, nil
 }
 
-// LoadConfig membaca config dari file JSON di path lalu memvalidasinya.
+// LoadConfig reads, decodes, and validates a JSON config from path.
 func LoadConfig(path string) (Config, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -75,9 +68,7 @@ func LoadConfig(path string) (Config, error) {
 	return cfg, nil
 }
 
-// decodeConfig melakukan decode JSON + validasi. Field asing ditolak supaya
-// salah tulis nama field (mis. "weight" vs "weights") cepat ketahuan.
-// Bila file tidak memuat "brands", daftar brand default dari brands.json dipakai.
+// decodeConfig decodes and validates JSON, defaulting brands when the key is absent.
 func decodeConfig(data []byte) (Config, error) {
 	var f configFile
 	dec := json.NewDecoder(strings.NewReader(string(data)))
@@ -109,8 +100,7 @@ func decodeConfig(data []byte) (Config, error) {
 	return cfg, nil
 }
 
-// Validate memeriksa seluruh invariant config. Semua error dibungkus dengan
-// ErrInvalidConfig agar pemanggil bisa membedakan salah config dari error I/O.
+// Validate checks all config invariants and wraps failures with ErrInvalidConfig.
 func (c Config) Validate() error {
 	if len(c.Weights) == 0 {
 		return fmt.Errorf("%w: weights kosong", ErrInvalidConfig)
@@ -120,9 +110,7 @@ func (c Config) Validate() error {
 			return fmt.Errorf("%w: bobot %s = %d, harus %d-%d", ErrInvalidConfig, id, w, minWeight, maxWeight)
 		}
 	}
-	// Setiap fitur yang terdaftar wajib punya bobot eksplisit. Key lain
-	// (mis. F05-F10 sebelum diimplementasikan) dibiarkan agar config lama
-	// tetap valid saat fitur ditambahkan bertahap.
+	// Every registered feature needs an explicit weight, even if not yet implemented.
 	for _, f := range Features {
 		if _, ok := c.Weights[f.ID]; !ok {
 			return fmt.Errorf("%w: bobot untuk fitur %s tidak ada", ErrInvalidConfig, f.ID)
@@ -165,8 +153,7 @@ func (c Config) Validate() error {
 	return nil
 }
 
-// weightFor mengembalikan bobot berlaku untuk fitur id. Config tanpa entri
-// untuk id menghasilkan 0; validasi normal mencegah ini terjadi.
+// weightFor returns the configured weight for a feature ID, or zero when absent.
 func (c Config) weightFor(id string) int {
 	return c.Weights[id]
 }

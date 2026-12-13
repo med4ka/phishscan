@@ -2,12 +2,7 @@ package engine
 
 import "strings"
 
-// FoldConfusables menormalkan karakter yang sering dipakai untuk membuat
-// domain terlihat mirip brand asli (homoglyph/leetspeak). Dipakai sebelum
-// perbandingan jarak edit supaya "g00gle" dan "google" dianggap sama.
-//
-// Aturan: lowercase, 0->o, 1->l, i->l, 3->e, 4->a, 5->s, 7->t, "rn"->"m",
-// "vv"->"w".
+// FoldConfusables folds homoglyph and leetspeak characters, e.g. "g00gle" becomes "google".
 func FoldConfusables(s string) string {
 	s = strings.ToLower(s)
 
@@ -15,8 +10,7 @@ func FoldConfusables(s string) string {
 	b.Grow(len(s))
 
 	for i := 0; i < len(s); i++ {
-		// Penggantian dua huruf lebih dulu supaya "rn" tidak sempat jadi "m"
-		// lewat jalur lain, dan pencocokan tetap deterministik.
+		// Two-letter folds run first so "rn" cannot be folded twice by accident.
 		if i+1 < len(s) {
 			switch s[i : i+2] {
 			case "rn":
@@ -53,10 +47,7 @@ func FoldConfusables(s string) string {
 	return b.String()
 }
 
-// EditDistance menghitung jarak Damerau-Levenshtein varian OSA (optimal string
-// alignment): insert, delete, substitusi, dan transposisi dua huruf
-// bersebelahan, masing-masing berbobot 1. Perbandingan bersifat byte-wise,
-// karena input selalu label domain ASCII (bentuk punycode sudah dipakai).
+// EditDistance returns the byte-wise OSA distance (insert, delete, substitute, transpose).
 func EditDistance(a, b string) int {
 	if a == b {
 		return 0
@@ -68,11 +59,11 @@ func EditDistance(a, b string) int {
 		return len(a)
 	}
 
-	// Alokasi 1 dimensi agar tidak ada [][]int per pemanggilan.
+	// One-dimensional rows avoid allocating a [][]int per call.
 	cols := len(b) + 1
-	prev2 := make([]int, cols) // baris i-2
-	prev1 := make([]int, cols) // baris i-1
-	cur := make([]int, cols)   // baris i
+	prev2 := make([]int, cols)
+	prev1 := make([]int, cols)
+	cur := make([]int, cols)
 
 	for j := 0; j < cols; j++ {
 		prev2[j] = j
@@ -87,15 +78,15 @@ func EditDistance(a, b string) int {
 				cost = 0
 			}
 
-			best := prev1[j] + 1 // hapus
+			best := prev1[j] + 1 // delete
 			if v := cur[j-1] + 1; v < best {
-				best = v // sisip
+				best = v // insert
 			}
 			if v := prev1[j-1] + cost; v < best {
-				best = v // substitusi
+				best = v // substitute
 			}
 
-			// Transposisi: a[i-2]a[i-1] == b[j-1]b[j-2].
+			// Transposition: a[i-2]a[i-1] == b[j-1]b[j-2].
 			if i > 1 && j > 1 && a[i-1] == b[j-2] && a[i-2] == b[j-1] {
 				if v := prev2[j-2] + 1; v < best {
 					best = v
@@ -110,8 +101,7 @@ func EditDistance(a, b string) int {
 	return prev1[len(b)]
 }
 
-// Tokens memecah label di karakter non-alfanumerik, lowercase, dan membuang
-// token kosong. Hasil selalu non-nil.
+// Tokens splits a label on non-alphanumeric characters, lowercases it, and drops empties.
 func Tokens(label string) []string {
 	tokens := []string{}
 	for _, t := range strings.FieldsFunc(strings.ToLower(label), isNonAlnum) {
@@ -122,6 +112,7 @@ func Tokens(label string) []string {
 	return tokens
 }
 
+// isNonAlnum reports whether r is outside a-z and 0-9.
 func isNonAlnum(r rune) bool {
 	return (r < 'a' || r > 'z') && (r < '0' || r > '9')
 }

@@ -5,16 +5,15 @@ import (
 	"testing"
 )
 
-// featureTest adalah satu kasus uji fitur: URL mentah + harapan hasil.
+// featureTest is one URL case with its expected trigger and evidence substrings.
 type featureTest struct {
 	name        string
 	raw         string
 	triggered   bool
-	evidenceHas []string // substring yang wajib ada di Evidence saat terpicu
+	evidenceHas []string // substrings required in Evidence when triggered
 }
 
-// runFeatureTests mem-parse raw, menjalankan satu fitur, lalu memeriksa
-// Triggered, Weight (harus dari config), dan substring Evidence.
+// runFeatureTests parses raw, runs one feature, and checks trigger, weight, and evidence.
 func runFeatureTests(t *testing.T, f Feature, cases []featureTest) {
 	t.Helper()
 
@@ -65,8 +64,7 @@ func runFeatureTests(t *testing.T, f Feature, cases []featureTest) {
 	}
 }
 
-// runFeature menjalankan satu fitur lewat runFeatures supaya Weight dan ID
-// diisi dengan cara yang sama seperti di produksi.
+// runFeature runs one feature through runFeatures so ID and Weight are filled as in production.
 func runFeature(f Feature, p ParsedURL, cfg Config) Finding {
 	got := runFeatures([]Feature{f}, p, cfg)
 	if len(got) != 1 {
@@ -75,6 +73,7 @@ func runFeature(f Feature, p ParsedURL, cfg Config) Finding {
 	return got[0]
 }
 
+// TestFeatureF01 checks IP-literal and numeric IP host detection.
 func TestFeatureF01(t *testing.T) {
 	t.Parallel()
 
@@ -118,12 +117,13 @@ func TestFeatureF01(t *testing.T) {
 	})
 }
 
+// TestParseNumericHost checks decimal and hex host parsing into IPv4.
 func TestParseNumericHost(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
 		host   string
-		want   string // string IP, kosong berarti tidak terdeteksi
+		want   string // IP string, empty when not detected
 		detect bool
 	}{
 		{host: "3232235777", want: "192.168.1.1", detect: true},

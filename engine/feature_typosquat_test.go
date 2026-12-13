@@ -2,6 +2,7 @@ package engine
 
 import "testing"
 
+// TestFeatureF05 checks typosquatting detection and its non-matches.
 func TestFeatureF05(t *testing.T) {
 	t.Parallel()
 
@@ -55,6 +56,7 @@ func TestFeatureF05(t *testing.T) {
 	})
 }
 
+// TestTyposquatCandidates checks the full label comes first, then unique long tokens.
 func TestTyposquatCandidates(t *testing.T) {
 	t.Parallel()
 
@@ -65,7 +67,7 @@ func TestTyposquatCandidates(t *testing.T) {
 		{label: "bcaa", want: []string{"bcaa"}},
 		{label: "bca-verifikasi", want: []string{"bca-verifikasi", "bca", "verifikasi"}},
 		{label: "tokopedia", want: []string{"tokopedia"}},
-		{label: "ab", want: []string{"ab"}}, // token < 3 dibuang, label penuh tetap
+		{label: "ab", want: []string{"ab"}},
 	}
 
 	for _, tc := range tests {
@@ -85,6 +87,7 @@ func TestTyposquatCandidates(t *testing.T) {
 	}
 }
 
+// TestIsTandemDuplication checks the exactly-one-doubled-letter rule.
 func TestIsTandemDuplication(t *testing.T) {
 	t.Parallel()
 
@@ -94,11 +97,11 @@ func TestIsTandemDuplication(t *testing.T) {
 	}{
 		{"bcaa", "bca", true},
 		{"bbca", "bca", true},
-		{"bcaaa", "bca", false}, // len c = len a + 2, bukan satu duplikasi
+		{"bcaaa", "bca", false}, // length differs by two, not one duplication
 		{"bca", "bca", false},
 		{"bcaa", "bc", false},
 		{"bcaaa", "bcaa", true},
-		{"bac", "bca", false}, // transposisi, bukan duplikasi
+		{"bac", "bca", false}, // transposition, not duplication
 	}
 
 	for _, tc := range tests {

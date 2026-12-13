@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// TestFeatureF03 checks the excessive-subdomain threshold.
 func TestFeatureF03(t *testing.T) {
 	t.Parallel()
 
@@ -40,6 +41,7 @@ func TestFeatureF03(t *testing.T) {
 	})
 }
 
+// TestSignificantSubdomains checks that only a leading "www" label is dropped.
 func TestSignificantSubdomains(t *testing.T) {
 	t.Parallel()
 

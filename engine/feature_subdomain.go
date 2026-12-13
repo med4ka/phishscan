@@ -5,14 +5,14 @@ import (
 	"strings"
 )
 
-// featureF03 mendeteksi subdomain berlebihan. Satu label "www" paling kiri
-// tidak dihitung karena itu konvensi normal, bukan indikasi phishing.
+// featureF03 flags hosts with more subdomain levels than the configured maximum.
 var featureF03 = Feature{
 	ID:   "F03",
 	Name: "Subdomain berlebihan",
 	Eval: evalF03,
 }
 
+// evalF03 returns a Finding when significant subdomains exceed cfg.MaxSubdomains.
 func evalF03(p ParsedURL, cfg Config) Finding {
 	labels := significantSubdomains(p.Subdomains)
 	if len(labels) <= cfg.MaxSubdomains {
@@ -24,7 +24,7 @@ func evalF03(p ParsedURL, cfg Config) Finding {
 		len(labels), strings.Join(labels, ", "), cfg.MaxSubdomains)}
 }
 
-// significantSubdomains membuang satu label "www" di posisi paling kiri.
+// significantSubdomains drops one leading "www" label, which is a normal convention.
 func significantSubdomains(subdomains []string) []string {
 	labels := subdomains
 	if len(labels) > 0 && strings.EqualFold(labels[0], "www") {

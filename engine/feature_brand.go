@@ -5,27 +5,25 @@ import (
 	"strings"
 )
 
-// featureF06 mendeteksi nama brand yang muncul di label domain, subdomain,
-// atau path padahal registered domain bukan domain resmi brand tersebut.
+// featureF06 flags a brand alias used outside that brand's registered domain.
 var featureF06 = Feature{
 	ID:   "F06",
 	Name: "Brand di domain tidak resmi",
 	Eval: evalF06,
 }
 
-// maxEvidenceBrands membatasi brand yang disebut di evidence agar tetap satu
-// kalimat yang enak dibaca.
+// maxEvidenceBrands caps how many brands the evidence sentence mentions.
 const maxEvidenceBrands = 2
 
-// brandHit mencatat satu kemunculan brand beserta lokasinya.
+// brandHit records one matched brand and where the alias appeared.
 type brandHit struct {
 	brand    Brand
-	location string // "domain", "subdomain", atau "path"
+	location string
 }
 
+// evalF06 returns a Finding when a brand alias appears on a non-official domain.
 func evalF06(p ParsedURL, cfg Config) Finding {
-	// Tanpa public suffix berarti IP atau host lokal; tidak ada domain
-	// terdaftar yang bisa disebut "bukan domain resmi".
+	// No public suffix means IP or local host, so there is no registered domain.
 	if p.TLD == "" || p.RegisteredDomain == "" {
 		return Finding{}
 	}
@@ -38,8 +36,7 @@ func evalF06(p ParsedURL, cfg Config) Finding {
 	return Finding{Triggered: true, Evidence: formatBrandEvidence(p, hits)}
 }
 
-// matchBrands mengembalikan kemunculan brand terurut sesuai daftar brand,
-// satu hit per brand di lokasi paling kuat (domain, lalu subdomain, lalu path).
+// matchBrands returns one hit per brand at its strongest location: domain, subdomain, path.
 func matchBrands(p ParsedURL, brands []Brand) []brandHit {
 	var domainTokens, subdomainTokens, pathTokens []string
 
@@ -53,7 +50,6 @@ func matchBrands(p ParsedURL, brands []Brand) []brandHit {
 
 	var hits []brandHit
 	for _, b := range brands {
-		// Domain resmi brand sendiri bukan temuan F06.
 		if b.isOfficial(p.RegisteredDomain) {
 			continue
 		}
@@ -63,8 +59,7 @@ func matchBrands(p ParsedURL, brands []Brand) []brandHit {
 			hits = append(hits, brandHit{brand: b, location: "domain"})
 		case hasAnyAlias(subdomainTokens, b):
 			hits = append(hits, brandHit{brand: b, location: "subdomain"})
-		case !b.Strict && hasAnyAlias(pathTokens, b):
-			// Alias strict adalah kata umum, jadi hanya dicari di host.
+		case !b.Strict && hasAnyAlias(pathTokens, b): // strict aliases are common words, host only
 			hits = append(hits, brandHit{brand: b, location: "path"})
 		}
 	}
@@ -72,7 +67,7 @@ func matchBrands(p ParsedURL, brands []Brand) []brandHit {
 	return hits
 }
 
-// hasAnyAlias melaporkan apakah salah satu token sama persis dengan alias brand.
+// hasAnyAlias reports whether any token exactly equals one of the brand aliases.
 func hasAnyAlias(tokens []string, b Brand) bool {
 	for _, t := range tokens {
 		if b.hasAlias(t) {
@@ -82,6 +77,7 @@ func hasAnyAlias(tokens []string, b Brand) bool {
 	return false
 }
 
+// formatBrandEvidence builds the one-sentence Indonesian evidence for F06.
 func formatBrandEvidence(p ParsedURL, hits []brandHit) string {
 	parts := make([]string, 0, maxEvidenceBrands)
 	for i, h := range hits {
@@ -91,7 +87,6 @@ func formatBrandEvidence(p ParsedURL, hits []brandHit) string {
 		parts = append(parts, fmt.Sprintf("%s di %s", h.brand.Name, h.location))
 	}
 
-	// maxEvidenceBrands == 2, jadi "dan" cukup untuk menggabungkan.
 	joined := parts[0]
 	if len(parts) == maxEvidenceBrands {
 		joined = parts[0] + " dan " + parts[1]

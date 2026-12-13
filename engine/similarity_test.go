@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// TestFoldConfusables checks homoglyph folding and that lookalike pairs collide.
 func TestFoldConfusables(t *testing.T) {
 	t.Parallel()
 
@@ -15,7 +16,7 @@ func TestFoldConfusables(t *testing.T) {
 		{in: "G00GLE", want: "google"},
 		{in: "g00gle", want: "google"},
 		{in: "paypa1", want: "paypal"},
-		{in: "rnicrosoft", want: "mlcrosoft"}, // i->l berlaku juga di sini
+		{in: "rnicrosoft", want: "mlcrosoft"},
 		{in: "micros0ft", want: "mlcrosoft"},
 		{in: "vvhatsapp", want: "whatsapp"},
 		{in: "B1C4", want: "blca"},
@@ -34,7 +35,7 @@ func TestFoldConfusables(t *testing.T) {
 		})
 	}
 
-	// Pasangan yang harus bertabrakan setelah folding.
+	// Pairs that must fold to the same string.
 	pairs := [][2]string{
 		{"g00gle", "google"},
 		{"paypa1", "paypal"},
@@ -49,6 +50,7 @@ func TestFoldConfusables(t *testing.T) {
 	}
 }
 
+// TestEditDistance checks insertion, deletion, substitution, and transposition costs.
 func TestEditDistance(t *testing.T) {
 	t.Parallel()
 
@@ -56,8 +58,8 @@ func TestEditDistance(t *testing.T) {
 		a, b string
 		want int
 	}{
-		{"paypal", "paypla", 1}, // transposisi
-		{"bca", "bcaa", 1},      // sisip
+		{"paypal", "paypla", 1}, // transposition
+		{"bca", "bcaa", 1},      // insertion
 		{"", "abc", 3},
 		{"abc", "", 3},
 		{"", "", 0},
@@ -68,7 +70,7 @@ func TestEditDistance(t *testing.T) {
 		{"tokopedia", "tokopedla", 1},
 		{"google", "gooogle", 1},
 		{"a", "b", 1},
-		{"ab", "ba", 1}, // transposisi
+		{"ab", "ba", 1}, // transposition
 		{"abc", "acb", 1},
 	}
 
@@ -83,8 +85,7 @@ func TestEditDistance(t *testing.T) {
 	}
 }
 
-// TestEditDistanceOSAProperties memeriksa sifat khas OSA: transposisi hanya
-// dihitung untuk dua huruf bersebelahan, dan jarak ke string kosong = panjang.
+// TestEditDistanceOSAProperties checks OSA-specific transposition and empty-string behavior.
 func TestEditDistanceOSAProperties(t *testing.T) {
 	t.Parallel()
 
@@ -99,6 +100,7 @@ func TestEditDistanceOSAProperties(t *testing.T) {
 	}
 }
 
+// TestTokens checks splitting, lowercasing, and empty-token removal.
 func TestTokens(t *testing.T) {
 	t.Parallel()
 

@@ -9,6 +9,7 @@ import (
 	"github.com/med4ka/phishscan/engine"
 )
 
+// usage is the Indonesian CLI help text shown to users.
 const usage = `phishscan - detektor phishing berbasis heuristik URL
 
 Pemakaian:
@@ -19,6 +20,7 @@ Contoh:
   phishscan parse "http://google.com@evil.com"
   phishscan features "http://google.com@evil.com/login"`
 
+// main dispatches the CLI and exits non-zero on error.
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "phishscan:", err)
@@ -26,6 +28,7 @@ func main() {
 	}
 }
 
+// run executes the subcommand given in args.
 func run(args []string) error {
 	if len(args) == 0 {
 		return errors.New("perintah tidak diberikan\n\n" + usage)
@@ -50,6 +53,7 @@ func run(args []string) error {
 	}
 }
 
+// parse prints the normalized ParsedURL as JSON.
 func parse(raw string) error {
 	p, err := engine.Parse(raw)
 	if err != nil {
@@ -58,8 +62,7 @@ func parse(raw string) error {
 	return printJSON(p)
 }
 
-// features menjalankan registry fitur dengan DefaultConfig. Perintah sementara
-// sampai digantikan `scan` yang juga menghitung skor dan label.
+// features runs every registered feature with the default config and prints JSON.
 func features(raw string) error {
 	p, err := engine.Parse(raw)
 	if err != nil {
@@ -74,10 +77,11 @@ func features(raw string) error {
 	return printJSON(engine.RunFeatures(p, cfg))
 }
 
+// printJSON writes v as indented JSON to stdout.
 func printJSON(v any) error {
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
-	enc.SetEscapeHTML(false) // biar host unicode terbaca, bukan \uXXXX
+	enc.SetEscapeHTML(false) // keep unicode hosts readable instead of \uXXXX
 	if err := enc.Encode(v); err != nil {
 		return fmt.Errorf("encode JSON: %w", err)
 	}

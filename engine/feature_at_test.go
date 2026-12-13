@@ -2,6 +2,7 @@ package engine
 
 import "testing"
 
+// TestFeatureF02 checks userinfo and bare '@' detection.
 func TestFeatureF02(t *testing.T) {
 	t.Parallel()
 

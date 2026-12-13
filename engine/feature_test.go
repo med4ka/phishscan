@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// TestRunFeaturesContract memakai registry sintetis supaya kontrak RunFeatures
-// teruji independen dari fitur yang sudah diimplementasikan.
+// TestRunFeaturesContract checks RunFeatures ordering and config-sourced weights.
 func TestRunFeaturesContract(t *testing.T) {
 	t.Parallel()
 
@@ -16,8 +15,7 @@ func TestRunFeaturesContract(t *testing.T) {
 		{
 			ID: "F02", Name: "kedua",
 			Eval: func(ParsedURL, Config) Finding {
-				// Eval sengaja mencoba memalsukan ID/Weight; RunFeatures harus
-				// menimpanya dengan nilai registry + config.
+				// Deliberately fake ID and Weight to prove RunFeatures overwrites them.
 				return Finding{ID: "palsu", Weight: 999, Evidence: "e2"}
 			},
 		},
@@ -51,9 +49,7 @@ func TestRunFeaturesContract(t *testing.T) {
 	}
 }
 
-// TestRunFeaturesRegistered memastikan registry nyata berisi tepat F01-F06
-// dalam urutan ID untuk URL apa pun (termasuk yang error-nya sudah ditangani
-// pemanggil).
+// TestRunFeaturesRegistered checks the real registry holds exactly F01-F06 in ID order.
 func TestRunFeaturesRegistered(t *testing.T) {
 	t.Parallel()
 
@@ -88,8 +84,7 @@ func TestRunFeaturesRegistered(t *testing.T) {
 	}
 }
 
-// TestGoldenFindingSet adalah golden kecil: himpunan fitur terpicu dibekukan
-// supaya perubahan perilaku fitur tidak lolos diam-diam.
+// TestGoldenFindingSet freezes the triggered feature set for a few sample URLs.
 func TestGoldenFindingSet(t *testing.T) {
 	t.Parallel()
 
@@ -100,7 +95,7 @@ func TestGoldenFindingSet(t *testing.T) {
 
 	tests := []struct {
 		raw  string
-		want []string // ID yang terpicu, urut naik
+		want []string // triggered IDs, ascending
 	}{
 		{raw: "http://192.168.1.5/login", want: []string{"F01", "F04"}},
 		{raw: "https://www.bca.co.id", want: []string{}},
@@ -128,8 +123,7 @@ func TestGoldenFindingSet(t *testing.T) {
 	}
 }
 
-// TestRunFeaturesEmptyRegistry memastikan registry kosong menghasilkan slice
-// kosong non-nil (JSON [] bukan null).
+// TestRunFeaturesEmptyRegistry checks an empty registry returns a non-nil empty slice.
 func TestRunFeaturesEmptyRegistry(t *testing.T) {
 	t.Parallel()
 

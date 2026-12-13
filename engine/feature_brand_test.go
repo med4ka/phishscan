@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// TestFeatureF06 checks brand detection across domain, subdomain, and path.
 func TestFeatureF06(t *testing.T) {
 	t.Parallel()
 
@@ -55,6 +56,7 @@ func TestFeatureF06(t *testing.T) {
 	})
 }
 
+// TestFormatBrandEvidenceCapsAtTwo checks the evidence mentions at most two brands.
 func TestFormatBrandEvidenceCapsAtTwo(t *testing.T) {
 	t.Parallel()
 
@@ -81,8 +83,7 @@ func TestFormatBrandEvidenceCapsAtTwo(t *testing.T) {
 	t.Errorf("evidence memuat brand ketiga (BRI): %q", got.Evidence)
 }
 
-// TestMatchBrandsOrder memastikan satu brand hanya muncul sekali walaupun
-// aliasnya ada di beberapa lokasi, dan lokasi terkuat yang dipakai.
+// TestMatchBrandsOrder checks one hit per brand at the strongest location.
 func TestMatchBrandsOrder(t *testing.T) {
 	t.Parallel()
 

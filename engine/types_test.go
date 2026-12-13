@@ -5,8 +5,7 @@ import (
 	"testing"
 )
 
-// TestResultJSONTags memastikan kontrak JSON snake_case dari design.md tidak
-// berubah tanpa sengaja (server dan web bergantung pada nama field ini).
+// TestResultJSONTags checks the snake_case JSON contract from design.md stays stable.
 func TestResultJSONTags(t *testing.T) {
 	t.Parallel()
 

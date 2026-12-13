@@ -12,26 +12,16 @@ import (
 	"golang.org/x/net/publicsuffix"
 )
 
-// ErrEmptyURL dikembalikan bila input kosong atau hanya berisi spasi.
+// ErrEmptyURL is returned when the input is empty or only whitespace.
 var ErrEmptyURL = errors.New("empty URL")
 
-// ErrMissingHost dikembalikan bila URL tidak punya host (mis. "http://").
+// ErrMissingHost is returned when the URL has no host, e.g. "http://".
 var ErrMissingHost = errors.New("missing host")
 
-// defaultScheme dipakai bila input tidak memuat skema.
+// defaultScheme is the scheme added when the input has none.
 const defaultScheme = "http"
 
-// Parse menormalkan raw menjadi ParsedURL. Fungsi ini murni: hasilnya hanya
-// bergantung pada input, tanpa jaringan, dan stabil antar pemanggilan.
-//
-// Aturan normalisasi:
-//   - spasi di awal/akhir dibuang; input kosong ditolak;
-//   - skema "http://" ditambahkan bila tidak ada skema (ditandai SchemeAdded);
-//   - host di-lowercase dan trailing dot dibuang;
-//   - IDN dikonversi ke punycode (Host), bentuk unicode disimpan di HostUnicode;
-//   - IPv4/IPv6 literal dideteksi dan ditandai IsIPHost;
-//   - RegisteredDomain/TLD memakai public suffix list; bila gagal (localhost, IP)
-//     RegisteredDomain = Host dan TLD kosong, tanpa error.
+// Parse normalizes a raw URL string into a ParsedURL without any network access.
 func Parse(raw string) (ParsedURL, error) {
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
@@ -65,14 +55,12 @@ func Parse(raw string) (ParsedURL, error) {
 	p.HasAt = u.User != nil || hasAtInAuthority(input)
 
 	if ip := net.ParseIP(host); ip != nil {
-		// Bentuk kanonik: IPv4 tetap dotted-quad, IPv6 jadi bentuk ringkas.
+		// Canonical form: IPv4 stays dotted-quad, IPv6 is shortened.
 		p.IsIPHost = true
 		p.Host = ip.String()
 		p.HostUnicode = p.Host
 	} else if isASCII(host) {
-		// Host ASCII tidak perlu dipunycode; tetap coba decode label "xn--"
-		// supaya bentuk unicode tersedia. Gagal decode bukan alasan menolak URL
-		// (mis. host ber-underscore yang tidak dikenal profil Lookup).
+		// ASCII hosts skip punycode but still try to decode "xn--" labels for display.
 		p.Host = host
 		p.HostUnicode = decodeUnicode(host)
 	} else {
@@ -89,7 +77,7 @@ func Parse(raw string) (ParsedURL, error) {
 	return p, nil
 }
 
-// isASCII melaporkan apakah seluruh byte host < 0x80.
+// isASCII reports whether every byte of s is below 0x80.
 func isASCII(s string) bool {
 	for i := 0; i < len(s); i++ {
 		if s[i] >= utf8.RuneSelf {
@@ -99,9 +87,7 @@ func isASCII(s string) bool {
 	return true
 }
 
-// decodeUnicode mengembalikan bentuk unicode dari host (punycode "xn--"
-// didekode). Bila dekode gagal, host asli dikembalikan agar Parse tidak
-// menolak host yang secara sintaks tetap valid.
+// decodeUnicode returns the unicode form of host, falling back to host on decode failure.
 func decodeUnicode(host string) string {
 	u, err := idna.Lookup.ToUnicode(host)
 	if err != nil {
@@ -110,9 +96,7 @@ func decodeUnicode(host string) string {
 	return u
 }
 
-// hasAtInAuthority melaporkan apakah ada karakter '@' di bagian authority
-// (antara "scheme://" dan path/query/fragment). Dipakai sebagai jaring pengaman
-// karena url.Parse sudah memindahkan '@' ke User, termasuk userinfo kosong.
+// hasAtInAuthority reports whether '@' appears in the authority before path, query, or fragment.
 func hasAtInAuthority(s string) bool {
 	i := strings.Index(s, "//")
 	if i < 0 {
@@ -125,11 +109,9 @@ func hasAtInAuthority(s string) bool {
 	return strings.Contains(authority, "@")
 }
 
-// splitDomain memecah host menjadi registered domain (eTLD+1), public suffix,
-// dan label subdomain. Untuk IP atau host tanpa public suffix yang dikenal
-// (mis. "localhost"), registered domain jatuh ke host itu sendiri.
+// splitDomain splits host into eTLD+1, public suffix, and subdomain labels.
 func splitDomain(host string, isIP bool) (registered, tld string, subdomains []string) {
-	subdomains = []string{} // selalu non-nil supaya JSON keluar sebagai [] bukan null
+	subdomains = []string{} // non-nil so JSON serializes as [] rather than null
 
 	if isIP {
 		return host, "", subdomains

@@ -9,14 +9,13 @@ import (
 	"testing"
 )
 
-// weightsFromPlan adalah bobot baseline dari docs/plan.md bagian 5. Test ini
-// sengaja menuliskannya ulang sebagai oracle independen, supaya perubahan
-// default_config.json tidak lolos diam-diam.
+// weightsFromPlan mirrors the baseline weights from docs/plan.md as an independent oracle.
 var weightsFromPlan = map[string]int{
 	"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30,
 	"F06": 30, "F07": 10, "F08": 10, "F09": 5, "F10": 100,
 }
 
+// TestDefaultConfig checks the default weights, thresholds, keywords, and brands.
 func TestDefaultConfig(t *testing.T) {
 	t.Parallel()
 
@@ -71,7 +70,7 @@ func TestDefaultConfig(t *testing.T) {
 	}
 }
 
-// findBrand mencari brand berdasarkan nama.
+// findBrand returns the brand with the given name.
 func findBrand(brands []Brand, name string) (Brand, bool) {
 	for _, b := range brands {
 		if b.Name == name {
@@ -81,8 +80,7 @@ func findBrand(brands []Brand, name string) (Brand, bool) {
 	return Brand{}, false
 }
 
-// TestDefaultConfigIsolated memastikan hasil DefaultConfig tidak berbagi
-// backing array/map antar pemanggilan, jadi modifikasi pemanggil aman.
+// TestDefaultConfigIsolated checks that DefaultConfig returns independent maps and slices.
 func TestDefaultConfigIsolated(t *testing.T) {
 	t.Parallel()
 
@@ -105,6 +103,7 @@ func TestDefaultConfigIsolated(t *testing.T) {
 	}
 }
 
+// TestLoadConfig checks loading a valid file and the error for a missing file.
 func TestLoadConfig(t *testing.T) {
 	t.Parallel()
 
@@ -129,7 +128,7 @@ func TestLoadConfig(t *testing.T) {
 	if cfg.Weights["F01"] != 25 || cfg.MaxSubdomains != 3 || cfg.ThresholdPhishing != 60 {
 		t.Errorf("LoadConfig() = %+v, tidak sesuai isi file", cfg)
 	}
-	// File tanpa "brands" mewarisi daftar brand default.
+	// A file without "brands" inherits the default brand list.
 	if len(cfg.Brands) == 0 {
 		t.Error("LoadConfig() tanpa key brands = 0 brand, ingin brand default")
 	}
@@ -141,8 +140,7 @@ func TestLoadConfig(t *testing.T) {
 	}
 }
 
-// TestLoadConfigCustomBrands memastikan key "brands" di file menggantikan
-// daftar default, bukan digabung.
+// TestLoadConfigCustomBrands checks that a "brands" key replaces the defaults instead of merging.
 func TestLoadConfigCustomBrands(t *testing.T) {
 	t.Parallel()
 
@@ -180,11 +178,11 @@ func TestLoadConfigCustomBrands(t *testing.T) {
 	}
 }
 
+// TestConfigValidate checks each config invariant violation in isolation.
 func TestConfigValidate(t *testing.T) {
 	t.Parallel()
 
-	// configFactory menghasilkan config valid yang lalu dirusak satu field,
-	// supaya tiap kasus hanya menguji satu pelanggaran.
+	// base returns a valid config that each case breaks in exactly one place.
 	base := func() Config {
 		return Config{
 			Weights: map[string]int{
@@ -208,7 +206,7 @@ func TestConfigValidate(t *testing.T) {
 		name    string
 		mutate  func(*Config)
 		wantErr bool
-		wantSub string // substring pesan error yang diharapkan
+		wantSub string // expected error substring
 	}{
 		{name: "valid", mutate: func(*Config) {}},
 		{
@@ -337,8 +335,7 @@ func TestConfigValidate(t *testing.T) {
 	}
 }
 
-// TestDecodeConfigRejectsUnknownField memastikan salah tulis nama field JSON
-// tidak diabaikan diam-diam.
+// TestDecodeConfigRejectsUnknownField checks that a misspelled JSON field is not ignored.
 func TestDecodeConfigRejectsUnknownField(t *testing.T) {
 	t.Parallel()
 
@@ -352,6 +349,7 @@ func TestDecodeConfigRejectsUnknownField(t *testing.T) {
 	}
 }
 
+// TestLoadConfigInvalid checks that an invalid file returns ErrInvalidConfig.
 func TestLoadConfigInvalid(t *testing.T) {
 	t.Parallel()
 

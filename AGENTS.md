@@ -56,3 +56,11 @@ go vet ./...
 go test ./...
 ```
 `-race` opsional; di Windows butuh CGO (`CGO_ENABLED=1` + gcc).
+
+## H. Code comments
+- Comments are written in English only.
+- Every func, type, and const/var block gets ONE doc comment line that starts with its name and says what it is or does, e.g. `// Parse splits a raw URL into a ParsedURL.` or `// Feature is one detection rule with a stable ID.`
+- One line only (max ~100 chars). No multi-line blocks, no tutorials, no narrating obvious code.
+- Inline comments only for a non-obvious "why", one line.
+- In tests: at most one line per test function; use descriptive table-case names instead of comments.
+- Runtime strings (`Finding.Evidence`, CLI output, user-facing error messages) stay in Indonesian. They are data, not comments. Do not translate or edit them.

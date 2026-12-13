@@ -7,15 +7,14 @@ import (
 	"strings"
 )
 
-// featureF01 mendeteksi host yang berupa alamat IP, baik literal dotted-quad
-// maupun bentuk alternatif yang tetap di-resolve browser sebagai IP:
-// desimal 32-bit (3232235777) dan heksadesimal (0x7f000001).
+// featureF01 flags a host that is an IP literal or a numeric form of one.
 var featureF01 = Feature{
 	ID:   "F01",
 	Name: "Host berupa IP address",
 	Eval: evalF01,
 }
 
+// evalF01 returns a Finding when the host is an IP or a numeric IP form.
 func evalF01(p ParsedURL, _ Config) Finding {
 	if p.IsIPHost {
 		return Finding{Triggered: true, Evidence: fmt.Sprintf(
@@ -31,9 +30,7 @@ func evalF01(p ParsedURL, _ Config) Finding {
 	return Finding{}
 }
 
-// parseNumericHost mengubah host berbentuk bilangan bulat (desimal atau
-// heksadesimal berawalan 0x) menjadi alamat IPv4. Bentuk ini legal di browser
-// dan sering dipakai untuk menyamarkan tujuan.
+// parseNumericHost converts a decimal or 0x-hex integer host into an IPv4 address.
 func parseNumericHost(host string) (net.IP, bool) {
 	if host == "" {
 		return nil, false
@@ -49,8 +46,7 @@ func parseNumericHost(host string) (net.IP, bool) {
 		}
 	}
 
-	// Batasi panjang input agar nilai yang jelas di luar 32-bit tidak perlu
-	// di-parse sama sekali (10 digit desimal / 8 digit heksadesimal).
+	// Reject over-long input up front: 10 decimal or 8 hex digits cover 32 bits.
 	maxLen := 10
 	if base == 16 {
 		maxLen = 8

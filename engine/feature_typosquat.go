@@ -5,26 +5,25 @@ import (
 	"strings"
 )
 
-// featureF05 mendeteksi typosquatting: registered domain (atau token di
-// dalamnya) yang mirip alias brand, padahal domainnya bukan milik brand itu.
+// featureF05 flags a registered domain (or token in it) close to a brand alias.
 var featureF05 = Feature{
 	ID:   "F05",
 	Name: "Typosquatting brand",
 	Eval: evalF05,
 }
 
-// minAliasLen adalah panjang alias minimum agar aturan "alias pendek" dipakai.
-// Alias <= 4 huruf terlalu rawan false positive untuk jarak edit biasa.
+// shortAliasMaxLen, editDistMaxShort, editDistMaxLong, and minCandidateLen tune F05 matching.
 const (
 	shortAliasMaxLen = 4
-	editDistMaxShort = 10 // alias <= 10 huruf: batas jarak edit 1
-	editDistMaxLong  = 2  // alias > 10 huruf: batas jarak edit 2
+	editDistMaxShort = 10 // aliases up to this length allow edit distance 1
+	editDistMaxLong  = 2  // longer aliases allow edit distance 2
 	minCandidateLen  = 3
 )
 
-// similarityKind adalah jenis kemiripan yang ditemukan F05.
+// similarityKind is the kind of similarity F05 found between a candidate and an alias.
 type similarityKind int
 
+// similarityNone, similarityHomoglyph, similarityTandem, and similarityEditDistance list the kinds.
 const (
 	similarityNone similarityKind = iota
 	similarityHomoglyph
@@ -32,6 +31,7 @@ const (
 	similarityEditDistance
 )
 
+// String returns the Indonesian label for the similarity kind.
 func (k similarityKind) String() string {
 	switch k {
 	case similarityHomoglyph:
@@ -45,7 +45,7 @@ func (k similarityKind) String() string {
 	}
 }
 
-// typosquatHit menyimpan satu kecocokan F05.
+// typosquatHit records one F05 match between a candidate, a brand, and an alias.
 type typosquatHit struct {
 	candidate string
 	brand     Brand
@@ -54,9 +54,9 @@ type typosquatHit struct {
 	distance  int
 }
 
+// evalF05 returns a Finding when the registered domain label mimics a brand alias.
 func evalF05(p ParsedURL, cfg Config) Finding {
-	// Tanpa TLD berarti host adalah IP atau nama tanpa public suffix
-	// (mis. localhost); tidak ada label domain untuk dibandingkan.
+	// No public suffix means IP or a bare name such as localhost, with no label to compare.
 	if p.TLD == "" || p.RegisteredDomain == "" {
 		return Finding{}
 	}
@@ -74,11 +74,10 @@ func evalF05(p ParsedURL, cfg Config) Finding {
 	return Finding{Triggered: true, Evidence: formatTyposquatEvidence(hit)}
 }
 
-// findTyposquat mencari kecocokan pertama (deterministik: urut brand lalu
-// alias lalu kandidat) antara kandidat dari label dan alias brand.
+// findTyposquat returns the first deterministic match over brands, aliases, and candidates.
 func findTyposquat(label, registeredDomain string, brands []Brand) (typosquatHit, bool) {
 	for _, b := range brands {
-		// Domain resmi brand sendiri bukan typosquatting; itu wilayah F06.
+		// An official domain is not typosquatting; F06 covers brand use there.
 		if b.isOfficial(registeredDomain) {
 			continue
 		}
@@ -103,9 +102,7 @@ func findTyposquat(label, registeredDomain string, brands []Brand) (typosquatHit
 	return typosquatHit{}, false
 }
 
-// typosquatCandidates mengembalikan label penuh diikuti token-tokennya yang
-// cukup panjang, tanpa duplikat. Label penuh diuji lebih dulu karena paling
-// mencerminkan domain sebenarnya.
+// typosquatCandidates returns the full label followed by its long-enough unique tokens.
 func typosquatCandidates(label string) []string {
 	candidates := []string{label}
 	seen := map[string]struct{}{label: {}}
@@ -124,9 +121,9 @@ func typosquatCandidates(label string) []string {
 	return candidates
 }
 
-// compareAlias menentukan apakah kandidat c mirip alias a, dan dengan cara apa.
+// compareAlias reports whether candidate c resembles alias a and by which rule.
 func compareAlias(c, a string) (similarityKind, int) {
-	// Kecocokan persis ditangani F06 supaya tidak dihitung dua kali.
+	// Exact equality is left to F06 so the same signal is not counted twice.
 	if c == a {
 		return similarityNone, 0
 	}
@@ -135,8 +132,7 @@ func compareAlias(c, a string) (similarityKind, int) {
 	fa := FoldConfusables(a)
 
 	if len(a) <= shortAliasMaxLen {
-		// Alias pendek (bca, ovo, dana): jarak edit biasa akan mencocokkan
-		// terlalu banyak domain sah, jadi hanya dua pola yang diterima.
+		// Short aliases (bca, ovo, dana) would match too many real domains via edit distance.
 		if fc == fa {
 			return similarityHomoglyph, 0
 		}
@@ -161,9 +157,7 @@ func compareAlias(c, a string) (similarityKind, int) {
 	return similarityEditDistance, dist
 }
 
-// isTandemDuplication melaporkan apakah c adalah a dengan tepat satu huruf
-// diulang berdampingan (mis. bca -> bcaa, bbca). Ini pola umum saat mengetik
-// cepat, dan sengaja dibedakan dari jarak edit agar alias pendek tetap ketat.
+// isTandemDuplication reports whether c equals a with exactly one letter doubled.
 func isTandemDuplication(c, a string) bool {
 	if len(c) != len(a)+1 {
 		return false
@@ -181,6 +175,7 @@ func isTandemDuplication(c, a string) bool {
 	return false
 }
 
+// formatTyposquatEvidence builds the one-sentence Indonesian evidence for F05.
 func formatTyposquatEvidence(hit typosquatHit) string {
 	official := strings.Join(hit.brand.OfficialDomains, " / ")
 

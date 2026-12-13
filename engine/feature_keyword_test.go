@@ -5,6 +5,7 @@ import (
 	"testing"
 )
 
+// TestFeatureF04 checks phishing keyword detection in host and path.
 func TestFeatureF04(t *testing.T) {
 	t.Parallel()
 
@@ -52,6 +53,7 @@ func TestFeatureF04(t *testing.T) {
 	})
 }
 
+// TestMatchKeywords checks host-first ordering and that empty keywords are skipped.
 func TestMatchKeywords(t *testing.T) {
 	t.Parallel()
 
@@ -69,10 +71,10 @@ func TestMatchKeywords(t *testing.T) {
 	}
 }
 
+// TestMatchKeywordsIDN checks keywords are matched against the unicode host.
 func TestMatchKeywordsIDN(t *testing.T) {
 	t.Parallel()
 
-	// Host punycode, tapi keyword dicek pada bentuk unicode.
 	p := ParsedURL{
 		Host:        "xn--bcher-kva.de",
 		HostUnicode: "bücher.de",
