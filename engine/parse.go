@@ -98,6 +98,9 @@ func Parse(raw string) (ParsedURL, error) {
 		p.Host = ip.String()
 		p.HostUnicode = p.Host
 	} else {
+		if hasForbiddenHostByte(ascii) {
+			return ParsedURL{}, fmt.Errorf("parse %q: invalid host %q", raw, ascii)
+		}
 		p.Host = ascii
 		p.HostUnicode = decodeUnicode(ascii)
 	}
@@ -130,6 +133,17 @@ func firstControlChar(s string) int {
 		}
 	}
 	return -1
+}
+
+// hasForbiddenHostByte reports whether a host contains a character browsers reject in domains.
+func hasForbiddenHostByte(host string) bool {
+	for i := 0; i < len(host); i++ {
+		switch host[i] {
+		case '%', ' ', '<', '>', '"', '`', '{', '}', '|', '^', '\\':
+			return true
+		}
+	}
+	return hasControlByte(host)
 }
 
 // decodeHostEscapes percent-decodes the host so browsers and the engine see the same host.
@@ -167,8 +181,8 @@ func decodeHostEscapes(input string) string {
 	}
 
 	decoded, err := url.PathUnescape(hostPart)
-	// Any structural character would move the boundary silently, so keep the raw input on doubt.
-	if err != nil || decoded == "" || strings.ContainsAny(decoded, "/?#@:\\ ") || hasControlByte(decoded) {
+	// Any structural character would move the boundary silently, and a leftover "%" would fail url.Parse anyway.
+	if err != nil || decoded == "" || strings.ContainsAny(decoded, "/?#@:%\\ ") || hasControlByte(decoded) {
 		return input
 	}
 	return input[:start] + userinfo + decoded + portPart + input[end:]

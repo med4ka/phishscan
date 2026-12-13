@@ -542,6 +542,8 @@ func TestParseHostEscapes(t *testing.T) {
 		{raw: "http://evil.com%2F@bca.co.id/", wantHost: "bca.co.id"},
 		{raw: "http://evil.com%3A8080/", wantErr: true},
 		{raw: "http://evil.com%00.com/", wantErr: true},
+		{raw: "http://evil.com%25.com/", wantErr: true},
+		{raw: "http://evil.com%2525.com/", wantErr: true},
 		{raw: "http://bad%zz.com/", wantErr: true},
 		{raw: "http://bca.co.id%2eevil.com%2fpath", wantErr: true},
 	}
