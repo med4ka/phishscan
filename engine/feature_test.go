@@ -108,10 +108,10 @@ func TestRunFeaturesRegistered(t *testing.T) {
 		}
 
 		got := RunFeatures(p, cfg)
-		if len(got) != 8 {
-			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 8", raw, len(got))
+		if len(got) != 9 {
+			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 9", raw, len(got))
 		}
-		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08"} {
+		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09"} {
 			if got[i].ID != wantID {
 				t.Errorf("RunFeatures(%q)[%d].ID = %q, ingin %q", raw, i, got[i].ID, wantID)
 			}
