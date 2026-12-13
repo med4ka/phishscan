@@ -19,6 +19,7 @@ var Features = []Feature{
 	featureF02,
 	featureF03,
 	featureF04,
+	featureF05,
 }
 
 // RunFeatures menjalankan semua fitur terdaftar dan mengembalikan tepat satu

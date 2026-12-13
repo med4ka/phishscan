@@ -51,7 +51,7 @@ func TestRunFeaturesContract(t *testing.T) {
 	}
 }
 
-// TestRunFeaturesRegistered memastikan registry nyata berisi tepat F01-F04
+// TestRunFeaturesRegistered memastikan registry nyata berisi tepat F01-F05
 // dalam urutan ID untuk URL apa pun (termasuk yang error-nya sudah ditangani
 // pemanggil).
 func TestRunFeaturesRegistered(t *testing.T) {
@@ -74,10 +74,10 @@ func TestRunFeaturesRegistered(t *testing.T) {
 		}
 
 		got := RunFeatures(p, cfg)
-		if len(got) != 4 {
-			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 4", raw, len(got))
+		if len(got) != 5 {
+			t.Fatalf("RunFeatures(%q) punya %d finding, ingin 5", raw, len(got))
 		}
-		for i, wantID := range []string{"F01", "F02", "F03", "F04"} {
+		for i, wantID := range []string{"F01", "F02", "F03", "F04", "F05"} {
 			if got[i].ID != wantID {
 				t.Errorf("RunFeatures(%q)[%d].ID = %q, ingin %q", raw, i, got[i].ID, wantID)
 			}
