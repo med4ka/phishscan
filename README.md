@@ -31,9 +31,14 @@ go test -race ./...
 
 ```sh
 go run ./cmd/cli parse "http://google.com@evil.com"
+go run ./cmd/cli features "http://google.com@evil.com/login"
 ```
 
-Mencetak `engine.ParsedURL` sebagai JSON ber-indent. Field penting:
+`parse` mencetak `engine.ParsedURL` sebagai JSON ber-indent. `features`
+menjalankan semua fitur terdaftar dengan config default dan mencetak
+`[]Finding` (satu Finding per fitur, termasuk yang tidak terpicu).
+
+Field penting `ParsedURL`:
 
 - `host` — punycode, lowercase, tanpa trailing dot
 - `host_unicode` — bentuk yang bisa dibaca manusia
@@ -58,8 +63,16 @@ $ go run ./cmd/cli parse "http://google.com@evil.com"
   "is_ip_host": false,
   "registered_domain": "evil.com",
   "tld": "com",
-  "subdomains": null,
+  "subdomains": [],
   "path": "",
   "has_at": true
 }
 ```
+
+## Config
+
+Semua bobot, ambang subdomain, dan kata pancingan ada di
+`engine/default_config.json` (di-embed ke binary). `engine.DefaultConfig()`
+memuat baseline; `engine.LoadConfig(path)` memuat file lain dengan validasi
+yang sama (bobot 0-100, `threshold_suspicious < threshold_phishing`, keyword
+lowercase non-kosong).
