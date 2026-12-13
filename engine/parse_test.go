@@ -299,6 +299,41 @@ func TestParseSubdomainsJSONNonNull(t *testing.T) {
 	}
 }
 
+// TestParseBackslashAuthority checks that backslashes act as path separators like browsers.
+func TestParseBackslashAuthority(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		raw  string
+		host string
+		path string
+	}{
+		{raw: `http://evil.com\@bca.co.id`, host: "evil.com", path: "/@bca.co.id"},
+		{raw: `http://evil.com\\bca.co.id`, host: "evil.com", path: "//bca.co.id"},
+		{raw: `http://evil.com\bca.co.id`, host: "evil.com", path: "/bca.co.id"},
+		{raw: `http://bca.co.id\@evil.com`, host: "bca.co.id", path: "/@evil.com"},
+		{raw: `https://bca-verifikasi-akun.xyz\login`, host: "bca-verifikasi-akun.xyz", path: "/login"},
+		{raw: `http://evil.com\`, host: "evil.com", path: "/"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.raw, func(t *testing.T) {
+			t.Parallel()
+
+			p, err := Parse(tc.raw)
+			if err != nil {
+				t.Fatalf("Parse(%q) error: %v", tc.raw, err)
+			}
+			if p.Host != tc.host {
+				t.Errorf("Host = %q, ingin %q", p.Host, tc.host)
+			}
+			if p.Path != tc.path {
+				t.Errorf("Path = %q, ingin %q", p.Path, tc.path)
+			}
+		})
+	}
+}
+
 // TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()

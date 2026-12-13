@@ -34,6 +34,7 @@ func Parse(raw string) (ParsedURL, error) {
 		input = defaultScheme + "://" + trimmed
 		p.SchemeAdded = true
 	}
+	input = normalizeAuthoritySlashes(input)
 
 	u, err := url.Parse(input)
 	if err != nil {
@@ -75,6 +76,21 @@ func Parse(raw string) (ParsedURL, error) {
 	p.RegisteredDomain, p.TLD, p.Subdomains = splitDomain(p.Host, p.IsIPHost)
 
 	return p, nil
+}
+
+// normalizeAuthoritySlashes turns backslashes in the authority into slashes, like browsers do.
+func normalizeAuthoritySlashes(input string) string {
+	i := strings.Index(input, "://")
+	if i < 0 {
+		return input
+	}
+	start := i + 3
+	end := len(input)
+	if j := strings.IndexAny(input[start:], "/?#"); j >= 0 {
+		end = start + j
+	}
+	authority := strings.ReplaceAll(input[start:end], `\`, "/")
+	return input[:start] + authority + input[end:]
 }
 
 // isASCII reports whether every byte of s is below 0x80.
