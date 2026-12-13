@@ -82,20 +82,21 @@ func Parse(raw string) (ParsedURL, error) {
 	}
 	p.HasAt = u.User != nil || hasAtInAuthority(input)
 
-	if ip := net.ParseIP(host); ip != nil {
+	// Normalize to ASCII first so fullwidth digits become a real IP before the check.
+	ascii := host
+	if !isASCII(host) {
+		ascii, err = idna.Lookup.ToASCII(host)
+		if err != nil {
+			return ParsedURL{}, fmt.Errorf("invalid URL %q: punycode host %q: %w", raw, host, err)
+		}
+	}
+
+	if ip := net.ParseIP(ascii); ip != nil {
 		// Canonical form: IPv4 stays dotted-quad, IPv6 is shortened.
 		p.IsIPHost = true
 		p.Host = ip.String()
 		p.HostUnicode = p.Host
-	} else if isASCII(host) {
-		// ASCII hosts skip punycode but still try to decode "xn--" labels for display.
-		p.Host = host
-		p.HostUnicode = decodeUnicode(host)
 	} else {
-		ascii, err := idna.Lookup.ToASCII(host)
-		if err != nil {
-			return ParsedURL{}, fmt.Errorf("invalid URL %q: punycode host %q: %w", raw, host, err)
-		}
 		p.Host = ascii
 		p.HostUnicode = decodeUnicode(ascii)
 	}

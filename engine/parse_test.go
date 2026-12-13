@@ -485,6 +485,47 @@ func TestParseControlChars(t *testing.T) {
 	})
 }
 
+// TestParseIDNHost checks that non-ASCII hosts become ASCII and IDN-mapped IPs stay IPs.
+func TestParseIDNHost(t *testing.T) {
+	t.Parallel()
+
+	t.Run("angka fullwidth jadi IP", func(t *testing.T) {
+		t.Parallel()
+
+		p, err := Parse("http://１２７.0.0.１/login")
+		if err != nil {
+			t.Fatalf("Parse error: %v", err)
+		}
+		if !p.IsIPHost {
+			t.Error("IsIPHost = false, ingin true")
+		}
+		if p.Host != "127.0.0.1" {
+			t.Errorf("Host = %q, ingin %q", p.Host, "127.0.0.1")
+		}
+		if p.TLD != "" || len(p.Subdomains) != 0 {
+			t.Errorf("TLD/Subdomains = %q/%v, ingin kosong untuk IP", p.TLD, p.Subdomains)
+		}
+	})
+
+	t.Run("host unicode jadi punycode", func(t *testing.T) {
+		t.Parallel()
+
+		p, err := Parse("http://ｅｖｉｌ.com/")
+		if err != nil {
+			t.Fatalf("Parse error: %v", err)
+		}
+		if p.IsIPHost {
+			t.Error("IsIPHost = true, ingin false")
+		}
+		if p.Host != "evil.com" {
+			t.Errorf("Host = %q, ingin %q", p.Host, "evil.com")
+		}
+		if p.TLD != "com" {
+			t.Errorf("TLD = %q, ingin %q", p.TLD, "com")
+		}
+	})
+}
+
 // TestParseMalformed checks that unparseable input is rejected without panicking.
 func TestParseMalformed(t *testing.T) {
 	t.Parallel()
