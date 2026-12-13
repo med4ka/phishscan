@@ -10,14 +10,27 @@ import (
 )
 
 // Config menampung semua parameter yang boleh diubah tanpa menyentuh kode
-// fitur: bobot per fitur, ambang subdomain, daftar kata pancingan, dan
-// threshold label (rules.md B.4).
+// fitur: bobot per fitur, ambang subdomain, daftar kata pancingan, daftar
+// brand, dan threshold label (rules.md B.4).
 type Config struct {
 	Weights             map[string]int `json:"weights"`
 	MaxSubdomains       int            `json:"max_subdomains"`
 	PhishingKeywords    []string       `json:"phishing_keywords"`
 	ThresholdSuspicious int            `json:"threshold_suspicious"`
 	ThresholdPhishing   int            `json:"threshold_phishing"`
+	Brands              []Brand        `json:"brands,omitempty"`
+}
+
+// configFile adalah bentuk file config di disk. Brands memakai pointer supaya
+// bisa membedakan "key tidak ada" (pakai brand default) dari "key ada tapi
+// kosong" (config tidak valid).
+type configFile struct {
+	Weights             map[string]int `json:"weights"`
+	MaxSubdomains       int            `json:"max_subdomains"`
+	PhishingKeywords    []string       `json:"phishing_keywords"`
+	ThresholdSuspicious int            `json:"threshold_suspicious"`
+	ThresholdPhishing   int            `json:"threshold_phishing"`
+	Brands              *[]Brand       `json:"brands,omitempty"`
 }
 
 // defaultConfigJSON adalah konfigurasi baseline yang ikut ter-compile ke
@@ -64,13 +77,32 @@ func LoadConfig(path string) (Config, error) {
 
 // decodeConfig melakukan decode JSON + validasi. Field asing ditolak supaya
 // salah tulis nama field (mis. "weight" vs "weights") cepat ketahuan.
+// Bila file tidak memuat "brands", daftar brand default dari brands.json dipakai.
 func decodeConfig(data []byte) (Config, error) {
-	var cfg Config
+	var f configFile
 	dec := json.NewDecoder(strings.NewReader(string(data)))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&cfg); err != nil {
+	if err := dec.Decode(&f); err != nil {
 		return Config{}, fmt.Errorf("%w: decode JSON: %v", ErrInvalidConfig, err)
 	}
+
+	cfg := Config{
+		Weights:             f.Weights,
+		MaxSubdomains:       f.MaxSubdomains,
+		PhishingKeywords:    f.PhishingKeywords,
+		ThresholdSuspicious: f.ThresholdSuspicious,
+		ThresholdPhishing:   f.ThresholdPhishing,
+	}
+	if f.Brands != nil {
+		cfg.Brands = *f.Brands
+	} else {
+		brands, err := defaultBrands()
+		if err != nil {
+			return Config{}, err
+		}
+		cfg.Brands = brands
+	}
+
 	if err := cfg.Validate(); err != nil {
 		return Config{}, err
 	}
@@ -124,6 +156,10 @@ func (c Config) Validate() error {
 		case kw != strings.ToLower(kw):
 			return fmt.Errorf("%w: phishing_keywords[%d] = %q harus lowercase", ErrInvalidConfig, i, kw)
 		}
+	}
+
+	if err := c.validateBrands(); err != nil {
+		return err
 	}
 
 	return nil

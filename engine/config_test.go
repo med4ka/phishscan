@@ -48,6 +48,37 @@ func TestDefaultConfig(t *testing.T) {
 	if !slices.Equal(cfg.PhishingKeywords, wantKeywords) {
 		t.Errorf("PhishingKeywords = %v, ingin %v", cfg.PhishingKeywords, wantKeywords)
 	}
+
+	if len(cfg.Brands) != 37 {
+		t.Errorf("len(Brands) = %d, ingin 37", len(cfg.Brands))
+	}
+	bca, ok := findBrand(cfg.Brands, "BCA")
+	if !ok {
+		t.Fatal("brand BCA tidak ada di config default")
+	}
+	if !slices.Equal(bca.Aliases, []string{"bca", "klikbca"}) {
+		t.Errorf("BCA.Aliases = %v, ingin [bca klikbca]", bca.Aliases)
+	}
+	if !slices.Equal(bca.OfficialDomains, []string{"bca.co.id", "klikbca.com"}) {
+		t.Errorf("BCA.OfficialDomains = %v", bca.OfficialDomains)
+	}
+	ovo, ok := findBrand(cfg.Brands, "OVO")
+	if !ok {
+		t.Fatal("brand OVO tidak ada di config default")
+	}
+	if !ovo.Strict {
+		t.Error("OVO.Strict = false, ingin true")
+	}
+}
+
+// findBrand mencari brand berdasarkan nama.
+func findBrand(brands []Brand, name string) (Brand, bool) {
+	for _, b := range brands {
+		if b.Name == name {
+			return b, true
+		}
+	}
+	return Brand{}, false
 }
 
 // TestDefaultConfigIsolated memastikan hasil DefaultConfig tidak berbagi
@@ -80,7 +111,7 @@ func TestLoadConfig(t *testing.T) {
 	dir := t.TempDir()
 
 	valid := `{
-	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10},
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30},
 	  "max_subdomains": 3,
 	  "phishing_keywords": ["login"],
 	  "threshold_suspicious": 30,
@@ -98,11 +129,54 @@ func TestLoadConfig(t *testing.T) {
 	if cfg.Weights["F01"] != 25 || cfg.MaxSubdomains != 3 || cfg.ThresholdPhishing != 60 {
 		t.Errorf("LoadConfig() = %+v, tidak sesuai isi file", cfg)
 	}
+	// File tanpa "brands" mewarisi daftar brand default.
+	if len(cfg.Brands) == 0 {
+		t.Error("LoadConfig() tanpa key brands = 0 brand, ingin brand default")
+	}
 
 	if _, err := LoadConfig(filepath.Join(dir, "tidak-ada.json")); err == nil {
 		t.Error("LoadConfig() pada file tidak ada = nil error, ingin error")
 	} else if !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("LoadConfig() error = %v, ingin membungkus os.ErrNotExist", err)
+	}
+}
+
+// TestLoadConfigCustomBrands memastikan key "brands" di file menggantikan
+// daftar default, bukan digabung.
+func TestLoadConfigCustomBrands(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	path := filepath.Join(dir, "brands.json")
+	const data = `{
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30},
+	  "max_subdomains": 3,
+	  "phishing_keywords": ["login"],
+	  "threshold_suspicious": 30,
+	  "threshold_phishing": 60,
+	  "brands": [
+	    {
+	      "name": "Contoh",
+	      "category": "uji",
+	      "aliases": ["contoh"],
+	      "official_domains": ["contoh.id"],
+	      "strict": true
+	    }
+	  ]
+	}`
+	if err := os.WriteFile(path, []byte(data), 0o600); err != nil {
+		t.Fatalf("tulis fixture: %v", err)
+	}
+
+	cfg, err := LoadConfig(path)
+	if err != nil {
+		t.Fatalf("LoadConfig() error: %v", err)
+	}
+	if len(cfg.Brands) != 1 || cfg.Brands[0].Name != "Contoh" {
+		t.Fatalf("Brands = %+v, ingin hanya brand dari file", cfg.Brands)
+	}
+	if !cfg.Brands[0].Strict {
+		t.Error("Brands[0].Strict = false, ingin true dari file")
 	}
 }
 
@@ -113,11 +187,20 @@ func TestConfigValidate(t *testing.T) {
 	// supaya tiap kasus hanya menguji satu pelanggaran.
 	base := func() Config {
 		return Config{
-			Weights:             map[string]int{"F01": 25, "F02": 20, "F03": 15, "F04": 10},
+			Weights: map[string]int{
+				"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+			},
 			MaxSubdomains:       3,
 			PhishingKeywords:    []string{"login"},
 			ThresholdSuspicious: 30,
 			ThresholdPhishing:   60,
+			Brands: []Brand{
+				{
+					Name:            "BCA",
+					Aliases:         []string{"bca"},
+					OfficialDomains: []string{"bca.co.id"},
+				},
+			},
 		}
 	}
 
@@ -182,6 +265,48 @@ func TestConfigValidate(t *testing.T) {
 			name:    "max_subdomains negatif",
 			mutate:  func(c *Config) { c.MaxSubdomains = -1 },
 			wantErr: true, wantSub: "max_subdomains",
+		},
+		{
+			name:    "brands kosong",
+			mutate:  func(c *Config) { c.Brands = nil },
+			wantErr: true, wantSub: "brands",
+		},
+		{
+			name: "alias duplikat antar brand",
+			mutate: func(c *Config) {
+				c.Brands = append(c.Brands, Brand{
+					Name: "BCA Palsu", Aliases: []string{"bca"}, OfficialDomains: []string{"bca-palsu.id"},
+				})
+			},
+			wantErr: true, wantSub: "bca",
+		},
+		{
+			name: "alias berhuruf besar",
+			mutate: func(c *Config) {
+				c.Brands[0].Aliases = []string{"BCA"}
+			},
+			wantErr: true, wantSub: "a-z0-9",
+		},
+		{
+			name: "alias berisi tanda hubung",
+			mutate: func(c *Config) {
+				c.Brands[0].Aliases = []string{"klik-bca"}
+			},
+			wantErr: true, wantSub: "a-z0-9",
+		},
+		{
+			name: "brand tanpa alias",
+			mutate: func(c *Config) {
+				c.Brands[0].Aliases = nil
+			},
+			wantErr: true, wantSub: "alias",
+		},
+		{
+			name: "brand tanpa official domain",
+			mutate: func(c *Config) {
+				c.Brands[0].OfficialDomains = nil
+			},
+			wantErr: true, wantSub: "official_domains",
 		},
 	}
 
