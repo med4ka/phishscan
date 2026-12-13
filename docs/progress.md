@@ -29,11 +29,11 @@ Fase aktif: **0 (kunci judul)**
 - [x] Baseline heuristik dibekukan di tag `baseline-v1`
 
 ## Fase 3 — Dataset dan Evaluasi
-- [ ] Unduh dan bersihkan dataset phishing + legit
-- [ ] Buat sampel sintetis brand Indonesia (teks saja), tandai sebagai sintetis
-- [ ] Split tuning/test (seed dicatat)
-- [ ] Evaluator: confusion matrix + metrik
-- [ ] Jalankan baseline
+- [x] Unduh dan bersihkan dataset phishing + legit
+- [x] Buat sampel sintetis brand Indonesia (teks saja), tandai sebagai sintetis
+- [x] Split tuning/test (seed dicatat)
+- [x] Evaluator: confusion matrix + metrik
+- [x] Jalankan baseline
 - [ ] Tuning bobot/threshold di tuning set
 - [ ] Jalankan final di test set
 - [ ] Analisis error (10 FP, 10 FN)
@@ -55,6 +55,7 @@ Fase aktif: **0 (kunci judul)**
 
 ## Keputusan
 - 2026-12-11: pilih topik detektor phishing (bukan TLS/Linux hardening). Modul acuan Modul 4 EH.
+- 2026-12-13: dataset sumber = PhiUSIIL (UCI 967). Kolom `URL`, kolom `label`; `0` = phishing, `1` = sah, diverifikasi dengan membaca 10 URL per kelas.
 
 ## Blocker / Pertanyaan
 - Deadline UAS belum diketahui
