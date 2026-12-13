@@ -24,6 +24,9 @@ Fase aktif: **0 (kunci judul)**
 - [x] Scorer: jumlah bobot, clamp 0–100, label safe/suspicious/phishing, Analyze
 - [x] Levenshtein + unit test
 - [x] CLI: `phishscan <url>` keluar JSON
+- [x] Review parser + hardening (`docs/review-p5.md`)
+- [x] Fuzz test `FuzzAnalyze` (30 detik bersih)
+- [x] Baseline heuristik dibekukan di tag `baseline-v1`
 
 ## Fase 3 — Dataset dan Evaluasi
 - [ ] Unduh dan bersihkan dataset phishing + legit

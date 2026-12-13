@@ -64,3 +64,6 @@ go test ./...
 - Inline comments only for a non-obvious "why", one line.
 - In tests: at most one line per test function; use descriptive table-case names instead of comments.
 - Runtime strings (`Finding.Evidence`, CLI output, user-facing error messages) stay in Indonesian. They are data, not comments. Do not translate or edit them.
+
+## I. Baseline
+Feature logic is frozen at tag baseline-v1. Any change to feature logic, weights, keywords, TLDs, brands, or thresholds requires an explicit instruction and a new tag.
