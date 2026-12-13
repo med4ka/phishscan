@@ -17,6 +17,7 @@ type Feature struct {
 var Features = []Feature{
 	featureF01,
 	featureF02,
+	featureF03,
 }
 
 // RunFeatures menjalankan semua fitur terdaftar dan mengembalikan tepat satu
