@@ -129,13 +129,15 @@ func hasAtInAuthority(s string) bool {
 // dan label subdomain. Untuk IP atau host tanpa public suffix yang dikenal
 // (mis. "localhost"), registered domain jatuh ke host itu sendiri.
 func splitDomain(host string, isIP bool) (registered, tld string, subdomains []string) {
+	subdomains = []string{} // selalu non-nil supaya JSON keluar sebagai [] bukan null
+
 	if isIP {
-		return host, "", nil
+		return host, "", subdomains
 	}
 
 	etld1, err := publicsuffix.EffectiveTLDPlusOne(host)
 	if err != nil {
-		return host, "", nil
+		return host, "", subdomains
 	}
 
 	suffix, _ := publicsuffix.PublicSuffix(host)

@@ -6,21 +6,21 @@ package engine
 // Finding merepresentasikan hasil evaluasi satu fitur heuristik (F01-F10).
 // Kontrak ini dibekukan oleh design.md bagian 3.
 type Finding struct {
-	ID        string // "F05"
-	Name      string // "Typosquatting brand"
-	Triggered bool
-	Weight    int    // bobot yang berlaku
-	Evidence  string // "bcaa.co.id mirip 'bca' (jarak 1), domain resmi: bca.co.id"
+	ID        string `json:"id"`   // "F05"
+	Name      string `json:"name"` // "Typosquatting brand"
+	Triggered bool   `json:"triggered"`
+	Weight    int    `json:"weight"`   // bobot yang berlaku
+	Evidence  string `json:"evidence"` // "bcaa.co.id mirip 'bca' (jarak 1), domain resmi: bca.co.id"
 }
 
 // Result adalah keluaran lengkap satu pemindaian URL. Kontrak ini dibekukan
 // oleh design.md bagian 3.
 type Result struct {
-	URL       string
-	Score     int
-	Label     string // safe | suspicious | phishing
-	Findings  []Finding
-	ConfigVer int
+	URL       string    `json:"url"`
+	Score     int       `json:"score"`
+	Label     string    `json:"label"` // safe | suspicious | phishing
+	Findings  []Finding `json:"findings"`
+	ConfigVer int       `json:"config_ver"`
 }
 
 // ParsedURL adalah hasil normalisasi URL sebelum fitur dijalankan.

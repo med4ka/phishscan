@@ -47,3 +47,12 @@ Saat meminta bantuan kode, prompt wajib memuat: tujuan, input/output, kontrak fu
 - [ ] Bobot dan alasan ada di config/evidence
 - [ ] Tercermin di dashboard (alasan tampil)
 - [ ] Dicatat di progress.md
+
+## G. Verifikasi Wajib
+Sebelum commit, jalankan dan pastikan lulus:
+```sh
+go build ./...
+go vet ./...
+go test ./...
+```
+`-race` opsional; di Windows butuh CGO (`CGO_ENABLED=1` + gcc).

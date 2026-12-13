@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"encoding/json"
 	"errors"
 	"reflect"
 	"slices"
@@ -163,6 +164,14 @@ func TestParse(t *testing.T) {
 			},
 		},
 		{
+			name: "at di path dan query bukan userinfo",
+			raw:  "http://example.com/a@b?c=d@e",
+			want: expected{
+				scheme: "http", host: "example.com", hostUnicode: "example.com",
+				regDomain: "example.com", tld: "com", path: "/a@b", query: "c=d@e",
+			},
+		},
+		{
 			name: "public suffix multi-label",
 			raw:  "https://akun.klikbca.co.id/verify",
 			want: expected{
@@ -248,6 +257,9 @@ func TestParse(t *testing.T) {
 			if !slices.Equal(got.Subdomains, tc.want.subdomains) {
 				t.Errorf("Subdomains = %v, ingin %v", got.Subdomains, tc.want.subdomains)
 			}
+			if got.Subdomains == nil {
+				t.Errorf("Subdomains = nil, ingin slice kosong non-nil")
+			}
 			if got.Path != tc.want.path {
 				t.Errorf("Path = %q, ingin %q", got.Path, tc.want.path)
 			}
@@ -258,6 +270,34 @@ func TestParse(t *testing.T) {
 				t.Errorf("HasAt = %v, ingin %v", got.HasAt, tc.want.hasAt)
 			}
 		})
+	}
+}
+
+// TestParseSubdomainsJSONNonNull memastikan Subdomains selalu serialize
+// sebagai [] (bukan null) walau tidak ada subdomain.
+func TestParseSubdomainsJSONNonNull(t *testing.T) {
+	t.Parallel()
+
+	for _, raw := range []string{"https://bca.co.id", "http://192.168.1.5/", "http://localhost:3000"} {
+		p, err := Parse(raw)
+		if err != nil {
+			t.Fatalf("Parse(%q) error: %v", raw, err)
+		}
+		if p.Subdomains == nil {
+			t.Errorf("Parse(%q).Subdomains = nil, ingin slice non-nil", raw)
+		}
+
+		var got map[string]any
+		data, err := json.Marshal(p)
+		if err != nil {
+			t.Fatalf("marshal Parse(%q): %v", raw, err)
+		}
+		if err := json.Unmarshal(data, &got); err != nil {
+			t.Fatalf("unmarshal Parse(%q): %v", raw, err)
+		}
+		if _, ok := got["subdomains"].([]any); !ok {
+			t.Errorf("Parse(%q) JSON subdomains = %#v, ingin array", raw, got["subdomains"])
+		}
 	}
 }
 
