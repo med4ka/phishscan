@@ -16,6 +16,7 @@ type Feature struct {
 // Fitur ditambahkan bertahap; F05-F10 belum diimplementasikan.
 var Features = []Feature{
 	featureF01,
+	featureF02,
 }
 
 // RunFeatures menjalankan semua fitur terdaftar dan mengembalikan tepat satu
