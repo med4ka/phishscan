@@ -21,11 +21,21 @@ var ErrMissingHost = errors.New("missing host")
 // ErrUnsupportedScheme is returned for any scheme other than http, https, and ftp.
 var ErrUnsupportedScheme = errors.New("unsupported scheme")
 
+// ErrURLTooLong is returned when the raw input exceeds maxURLBytes.
+var ErrURLTooLong = errors.New("URL too long")
+
+// maxURLBytes bounds the input so a pathological string cannot cost more than a normal scan.
+const maxURLBytes = 8192
+
 // defaultScheme is the scheme added when the input has none.
 const defaultScheme = "http"
 
 // Parse normalizes a raw URL string into a ParsedURL without any network access.
 func Parse(raw string) (ParsedURL, error) {
+	if len(raw) > maxURLBytes {
+		return ParsedURL{}, fmt.Errorf("parse %.64q...: %w: %d > %d byte", raw, ErrURLTooLong, len(raw), maxURLBytes)
+	}
+
 	trimmed := strings.TrimSpace(raw)
 	if trimmed == "" {
 		return ParsedURL{}, fmt.Errorf("parse %q: %w", raw, ErrEmptyURL)

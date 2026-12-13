@@ -5,6 +5,7 @@ import (
 	"errors"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -392,6 +393,37 @@ func TestParseScheme(t *testing.T) {
 				t.Errorf("Path = %q, ingin %q", got.Path, tc.wantPath)
 			}
 		})
+	}
+}
+
+// TestParseTooLong checks that oversized input is rejected before any parsing work.
+func TestParseTooLong(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		size    int
+		wantErr bool
+	}{
+		{size: maxURLBytes, wantErr: false},
+		{size: maxURLBytes + 1, wantErr: true},
+		{size: 1024 * 1024, wantErr: true},
+	}
+
+	for _, tc := range tests {
+		raw := "http://" + strings.Repeat("a", tc.size-len("http://"))
+		got, err := Parse(raw)
+		if tc.wantErr {
+			if !errors.Is(err, ErrURLTooLong) {
+				t.Fatalf("Parse(%d byte) error = %v, ingin %v", tc.size, err, ErrURLTooLong)
+			}
+			if !reflect.DeepEqual(got, ParsedURL{}) {
+				t.Errorf("Parse(%d byte) = %+v, ingin zero value saat error", tc.size, got)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("Parse(%d byte) error tak terduga: %v", tc.size, err)
+		}
 	}
 }
 
