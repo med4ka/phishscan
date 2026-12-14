@@ -108,8 +108,15 @@ func TestScanInlineConfig(t *testing.T) {
 	}
 
 	bad := `{"url":"http://a.example","config_inline":{"weights":{}}}`
-	if rec := postJSON(t, s, "/api/scan", bad); rec.Code != http.StatusBadRequest {
-		t.Errorf("config inline tanpa bobot status = %d, ingin 400", rec.Code)
+	errRec := postJSON(t, s, "/api/scan", bad)
+	if errRec.Code != http.StatusBadRequest {
+		t.Fatalf("config inline tanpa bobot status = %d, ingin 400", errRec.Code)
+	}
+	if strings.Contains(errRec.Body.String(), "phishscan-config-") {
+		t.Errorf("pesan membocorkan path temp: %s", errRec.Body.String())
+	}
+	if !strings.Contains(errRec.Body.String(), "weights kosong") {
+		t.Errorf("pesan tidak memuat alasan engine: %s", errRec.Body.String())
 	}
 }
 

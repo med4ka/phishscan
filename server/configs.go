@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 
 	"github.com/med4ka/phishscan/engine"
@@ -82,18 +83,35 @@ func (s *Server) loadNamedConfig(name string) (engine.Config, error) {
 func decodeInlineConfig(data []byte) (engine.Config, error) {
 	file, err := os.CreateTemp("", "phishscan-config-*.json")
 	if err != nil {
-		return engine.Config{}, err
+		return engine.Config{}, fmt.Errorf("%w: %v", engine.ErrInvalidConfig, err)
 	}
 	defer os.Remove(file.Name())
 	if _, err := file.Write(data); err != nil {
 		file.Close()
-		return engine.Config{}, err
+		return engine.Config{}, fmt.Errorf("%w: %v", engine.ErrInvalidConfig, err)
 	}
 	if err := file.Close(); err != nil {
-		return engine.Config{}, err
+		return engine.Config{}, fmt.Errorf("%w: %v", engine.ErrInvalidConfig, err)
 	}
-	return engine.LoadConfig(file.Name())
+	cfg, err := engine.LoadConfig(file.Name())
+	if err != nil {
+		// Hide the temp path so the message stays stable and leak-free.
+		msg := strings.ReplaceAll(err.Error(), strconv.Quote(file.Name()), `"config_inline"`)
+		msg = strings.ReplaceAll(msg, file.Name(), "config_inline")
+		msg = strings.TrimPrefix(msg, `config "config_inline": `)
+		return engine.Config{}, invalidConfigError{msg: msg}
+	}
+	return cfg, nil
 }
+
+// invalidConfigError carries a cleaned engine message and still matches engine.ErrInvalidConfig.
+type invalidConfigError struct{ msg string }
+
+// Error returns the cleaned config validation message.
+func (e invalidConfigError) Error() string { return e.msg }
+
+// Is matches engine.ErrInvalidConfig so callers keep one error switch.
+func (e invalidConfigError) Is(target error) bool { return target == engine.ErrInvalidConfig }
 
 // configRef is the short config descriptor returned with a scan.
 type configRef struct {
@@ -118,7 +136,7 @@ func (s *Server) resolveConfig(name string, inline json.RawMessage) (engine.Conf
 	if len(inline) > 0 {
 		cfg, err := decodeInlineConfig(inline)
 		if err != nil {
-			return engine.Config{}, "", fmt.Errorf("%w: %v", engine.ErrInvalidConfig, err)
+			return engine.Config{}, "", err
 		}
 		return cfg, "inline", nil
 	}

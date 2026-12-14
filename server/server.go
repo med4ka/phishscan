@@ -66,9 +66,15 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/eval/ablation/{name}", s.handleEvalRelated(".ablation.json", "hasil ablasi tidak ada"))
 	s.mux.HandleFunc("GET /api/dataset/meta", s.handleDatasetMeta)
 	s.mux.HandleFunc("POST /api/eval/tune", s.handleEvalTune)
+	s.mux.HandleFunc("/", s.handleNotFound)
 }
 
 // handleHealth reports that the process is alive.
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
+
+// handleNotFound answers any unmatched path with a JSON 404.
+func (s *Server) handleNotFound(w http.ResponseWriter, r *http.Request) {
+	writeError(w, http.StatusNotFound, "endpoint tidak ditemukan")
 }

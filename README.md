@@ -115,9 +115,10 @@ Semua kesalahan dijawab JSON `{"error":"pesan"}` dengan status yang sesuai
 409 nama config sudah dipakai, 413 body > 8 KiB).
 
 `POST /api/eval/tune` sengaja mengabaikan `"split":"test"` dan selalu memakai
-baris tune (`synthetic=false`). Dataset dibaca sekali saat request pertama, lalu
-dipakai ulang; satu panggilan untuk 4.000 baris makan sekitar 0,2 detik di mesin
-pengembangan.
+baris tune (`synthetic=false`). Dataset dibaca sekali saat request pertama lalu
+dipakai ulang. Di mesin pengembangan: 2.032 baris tune sekitar 0,09-0,12 detik
+per panggilan, dan satu lintasan penuh 4.063 baris (semua split) sekitar 0,2
+detik (`go test -bench BenchmarkComputeAll ./eval/`).
 
 ## Config
 

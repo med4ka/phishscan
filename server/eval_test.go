@@ -200,3 +200,22 @@ func TestEvalRunConfigName(t *testing.T) {
 		t.Errorf("config_name = %q, ingin final-v2", runs[0].ConfigName)
 	}
 }
+
+// TestEvalNameTraversal checks encoded separators in a run name answer 404.
+func TestEvalNameTraversal(t *testing.T) {
+	t.Parallel()
+
+	s, _ := newTestServerAt(t, t.TempDir())
+	for _, path := range []string{
+		"/api/eval/runs/..%2F..%2Fconfigs%2Ffinal-v2",
+		"/api/eval/runs/..%2F..%2Fconfigs%2Ffinal-v2/errors",
+		"/api/eval/search/..%2F..%2Fconfigs%2Ffinal-v2",
+		"/api/eval/ablation/..%2F..%2Fconfigs%2Ffinal-v2",
+	} {
+		t.Run(path, func(t *testing.T) {
+			if rec := do(t, s, httptest.NewRequest(http.MethodGet, path, nil)); rec.Code != http.StatusNotFound {
+				t.Errorf("status = %d, ingin 404", rec.Code)
+			}
+		})
+	}
+}

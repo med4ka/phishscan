@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/med4ka/phishscan/engine"
@@ -86,6 +87,23 @@ func TestHealth(t *testing.T) {
 	}
 	if body := rec.Body.String(); body != "{\n  \"status\": \"ok\"\n}\n" {
 		t.Errorf("body = %q", body)
+	}
+}
+
+// TestNotFound checks unknown paths answer a JSON 404.
+func TestNotFound(t *testing.T) {
+	t.Parallel()
+
+	s := newTestServer(t)
+	rec := do(t, s, httptest.NewRequest(http.MethodGet, "/api/tidak-ada", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("status = %d, ingin 404", rec.Code)
+	}
+	if ct := rec.Header().Get("Content-Type"); ct != "application/json; charset=utf-8" {
+		t.Errorf("Content-Type = %q", ct)
+	}
+	if !strings.Contains(rec.Body.String(), `"endpoint tidak ditemukan"`) {
+		t.Errorf("body = %s", rec.Body.String())
 	}
 }
 

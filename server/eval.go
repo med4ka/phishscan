@@ -81,6 +81,9 @@ func (c *evalCache) cached(path string, newValue func() any) (any, error) {
 
 // loadReport returns one decoded eval report.
 func (s *Server) loadReport(name string) (eval.Report, error) {
+	if !validLookupName(name) {
+		return eval.Report{}, ErrBadName
+	}
 	path := filepath.Join(s.evalDir(), name+".json")
 	value, err := s.cache.cached(path, func() any { return new(eval.Report) })
 	if err != nil {
@@ -200,6 +203,10 @@ func (s *Server) handleEvalRun(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleEvalRelated(suffix, missing string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		name := r.PathValue("name")
+		if !validLookupName(name) {
+			writeError(w, http.StatusNotFound, missing)
+			return
+		}
 		path := filepath.Join(s.evalDir(), name+suffix)
 		value, err := s.loadRaw(path)
 		if err != nil {
