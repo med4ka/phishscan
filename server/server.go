@@ -21,6 +21,7 @@ type Server struct {
 	allowOrigin string
 	log         *slog.Logger
 	mux         *http.ServeMux
+	cache       evalCache
 }
 
 // New builds the API server with its routes and middleware.
@@ -34,6 +35,7 @@ func New(cfg Config) (*Server, error) {
 		allowOrigin: cfg.AllowOrigin,
 		log:         logger,
 		mux:         http.NewServeMux(),
+		cache:       evalCache{entries: map[string]cacheEntry{}},
 	}
 	s.routes()
 	return s, nil
@@ -51,6 +53,12 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/configs", s.handleConfigList)
 	s.mux.HandleFunc("GET /api/configs/{name}", s.handleConfigGet)
 	s.mux.HandleFunc("POST /api/configs", s.handleConfigCreate)
+	s.mux.HandleFunc("GET /api/eval/runs", s.handleEvalRuns)
+	s.mux.HandleFunc("GET /api/eval/runs/{name}", s.handleEvalRun)
+	s.mux.HandleFunc("GET /api/eval/runs/{name}/errors", s.handleEvalErrors)
+	s.mux.HandleFunc("GET /api/eval/search/{name}", s.handleEvalRelated(".search.json", "hasil search tidak ada"))
+	s.mux.HandleFunc("GET /api/eval/ablation/{name}", s.handleEvalRelated(".ablation.json", "hasil ablasi tidak ada"))
+	s.mux.HandleFunc("GET /api/dataset/meta", s.handleDatasetMeta)
 }
 
 // handleHealth reports that the process is alive.
