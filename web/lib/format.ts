@@ -204,8 +204,3 @@ export function urlBadges(parsed: ParsedURL): string[] {
   if (parsed.scheme_added) badges.push("skema ditambahkan")
   return badges
 }
-
-// scoreScale returns the score axis maximum: threshold times three or the score.
-export function scoreScale(score: number, thresholdPhishing: number): number {
-  return Math.max(thresholdPhishing * 3, score)
-}

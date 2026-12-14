@@ -1,58 +1,10 @@
 import { CircleAlert, Info } from "lucide-react"
 import { LabelIcon } from "@/components/label-icon"
 import { Button } from "@/components/ui/button"
-import { TONES, adviceFor, labelInfo, levelExplanation, scoreScale } from "@/lib/format"
+import { TONES, adviceFor, labelInfo, levelExplanation } from "@/lib/format"
 import type { ScanResponse } from "@/lib/types"
 import { cn } from "@/lib/utils"
-
-// ScoreBar plots the score on a 0..max(thr*3, score) axis with threshold ticks.
-function ScoreBar({
-  score,
-  suspicious,
-  phishing,
-}: {
-  score: number
-  suspicious: number
-  phishing: number
-}) {
-  const max = scoreScale(score, phishing)
-  const position = (value: number) => `${Math.min(100, (value / max) * 100)}%`
-
-  return (
-    <div className="mt-4">
-      <div
-        className="relative h-2.5 w-full overflow-hidden rounded-full bg-foreground/10"
-        role="img"
-        aria-label={`Skor ${score} dari ${max}, ambang mencurigakan ${suspicious}, ambang phishing ${phishing}`}
-      >
-        <div
-          className="absolute inset-y-0 left-0 rounded-full bg-foreground/25"
-          style={{ width: position(score) }}
-        />
-      </div>
-      <div className="relative mt-1 h-5">
-        {[
-          { value: suspicious, text: "curiga" },
-          { value: phishing, text: "phishing" },
-        ].map((tick) => (
-          <span
-            key={tick.text}
-            className="absolute flex -translate-x-1/2 flex-col items-center text-[0.65rem] text-muted-foreground"
-            style={{ left: position(tick.value) }}
-          >
-            <span className="h-1.5 w-px bg-border" aria-hidden="true" />
-            <span className="font-mono">{tick.value}</span>
-            <span>{tick.text}</span>
-          </span>
-        ))}
-        <span className="absolute right-0 flex flex-col items-end text-[0.65rem] text-muted-foreground">
-          <span className="h-1.5 w-px bg-border" aria-hidden="true" />
-          <span className="font-mono">{max}</span>
-        </span>
-      </div>
-    </div>
-  )
-}
+import { SegmentedScoreBar } from "./score-bar"
 
 // SchemeNotice explains a synthesized scheme and offers explicit re-scans.
 function SchemeNotice({
@@ -96,7 +48,7 @@ function SchemeNotice({
   )
 }
 
-// VerdictCard is the verdict band with score, advice, and config thresholds.
+// VerdictCard is the verdict band with score, advice, and zone bar.
 export function VerdictCard({
   data,
   onRescanScheme,
@@ -122,7 +74,7 @@ export function VerdictCard({
           <div>
             <h2
               id="hasil-analisis"
-              className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+              className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
             >
               Hasil analisis
             </h2>
@@ -135,7 +87,7 @@ export function VerdictCard({
           <p className={cn("font-mono text-3xl leading-none font-semibold", tone.text)}>
             {data.result.score}
           </p>
-          <p className="mt-1 font-mono text-[0.7rem] text-muted-foreground">
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
             skor · config {data.config.name} v{data.config.version}
           </p>
         </div>
@@ -147,7 +99,7 @@ export function VerdictCard({
 
       <p className="mt-3 text-sm text-foreground/90">{adviceFor(data.result.label)}</p>
 
-      <ScoreBar score={data.result.score} suspicious={suspicious} phishing={phishing} />
+      <SegmentedScoreBar score={data.result.score} suspicious={suspicious} phishing={phishing} />
 
       <p className="mt-2 text-xs text-muted-foreground">
         {levelExplanation(suspicious, phishing)}

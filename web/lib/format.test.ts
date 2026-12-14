@@ -9,7 +9,6 @@ import {
   isFindingDisabled,
   labelInfo,
   levelExplanation,
-  scoreScale,
   signalHeadline,
   urlAnatomy,
   urlBadges,
@@ -282,16 +281,5 @@ describe("findings helpers", () => {
     const groups = groupFindings(phish.result.findings)
     expect(groups.inactive.map((f) => f.id)).toContain("F01")
     expect(groups.inactive).toHaveLength(6)
-  })
-})
-
-describe("scoreScale", () => {
-  it("uses three times the phishing threshold by default", () => {
-    expect(scoreScale(0, 20)).toBe(60)
-    expect(scoreScale(35, 20)).toBe(60)
-  })
-
-  it("grows when the score passes the default axis", () => {
-    expect(scoreScale(80, 20)).toBe(80)
   })
 })
