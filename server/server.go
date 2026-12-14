@@ -1,0 +1,55 @@
+// Package server serves the phishscan HTTP API over local JSON files.
+//
+// The server never makes outbound network requests and never opens the analysed URL.
+package server
+
+import (
+	"log/slog"
+	"net/http"
+)
+
+// Config holds the runtime paths and CORS origin for the server.
+type Config struct {
+	DataDir     string
+	AllowOrigin string
+	Logger      *slog.Logger
+}
+
+// Server is the phishscan HTTP API.
+type Server struct {
+	dataDir     string
+	allowOrigin string
+	log         *slog.Logger
+	mux         *http.ServeMux
+}
+
+// New builds the API server with its routes and middleware.
+func New(cfg Config) (*Server, error) {
+	logger := cfg.Logger
+	if logger == nil {
+		logger = slog.Default()
+	}
+	s := &Server{
+		dataDir:     cfg.DataDir,
+		allowOrigin: cfg.AllowOrigin,
+		log:         logger,
+		mux:         http.NewServeMux(),
+	}
+	s.routes()
+	return s, nil
+}
+
+// Handler returns the fully wrapped HTTP handler.
+func (s *Server) Handler() http.Handler {
+	return s.recoverPanic(s.logRequests(s.commonHeaders(s.mux)))
+}
+
+// routes registers every API path on the mux.
+func (s *Server) routes() {
+	s.mux.HandleFunc("GET /api/health", s.handleHealth)
+}
+
+// handleHealth reports that the process is alive.
+func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+}
