@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"github.com/med4ka/phishscan/engine"
@@ -125,4 +127,125 @@ func (s *Server) resolveConfig(name string, inline json.RawMessage) (engine.Conf
 	}
 	cfg, err := s.loadNamedConfig(name)
 	return cfg, name, err
+}
+
+// configNamePattern is the allowed shape of a newly created user config name.
+var configNamePattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{2,39}$`)
+
+// configSummary is one row of the config list and create responses.
+type configSummary struct {
+	Name                string   `json:"name"`
+	Version             int      `json:"version"`
+	Frozen              bool     `json:"frozen"`
+	Disabled            []string `json:"disabled"`
+	ThresholdSuspicious int      `json:"threshold_suspicious"`
+	ThresholdPhishing   int      `json:"threshold_phishing"`
+	KeywordScope        string   `json:"keyword_scope"`
+}
+
+// summaryOf builds the list row for one loaded config.
+func summaryOf(name string, frozen bool, cfg engine.Config) configSummary {
+	disabled := cfg.Disabled
+	if disabled == nil {
+		disabled = []string{}
+	}
+	return configSummary{
+		Name:                name,
+		Version:             cfg.Version,
+		Frozen:              frozen,
+		Disabled:            disabled,
+		ThresholdSuspicious: cfg.ThresholdSuspicious,
+		ThresholdPhishing:   cfg.ThresholdPhishing,
+		KeywordScope:        cfg.KeywordScope,
+	}
+}
+
+// handleConfigList lists the embedded, frozen, and user configs.
+func (s *Server) handleConfigList(w http.ResponseWriter, r *http.Request) {
+	out := make([]configSummary, 0, 8)
+	if cfg, err := engine.DefaultConfig(); err == nil {
+		out = append(out, summaryOf(baselineName, true, cfg))
+	}
+	seen := map[string]bool{baselineName: true}
+	for _, dir := range []struct {
+		path   string
+		frozen bool
+	}{{s.configDir(), true}, {s.userConfigDir(), false}} {
+		entries, err := os.ReadDir(dir.path)
+		if err != nil {
+			continue
+		}
+		for _, entry := range entries {
+			name := strings.TrimSuffix(entry.Name(), ".json")
+			if entry.IsDir() || name == entry.Name() || seen[name] {
+				continue
+			}
+			cfg, err := engine.LoadConfig(filepath.Join(dir.path, entry.Name()))
+			if err != nil {
+				s.log.Warn("config dilewati", "file", entry.Name(), "error", err)
+				continue
+			}
+			seen[name] = true
+			out = append(out, summaryOf(name, dir.frozen, cfg))
+		}
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
+// handleConfigGet returns one full config with its frozen flag.
+func (s *Server) handleConfigGet(w http.ResponseWriter, r *http.Request) {
+	name := r.PathValue("name")
+	cfg, err := s.loadNamedConfig(name)
+	if err != nil {
+		writeConfigError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, struct {
+		Name   string        `json:"name"`
+		Frozen bool          `json:"frozen"`
+		Config engine.Config `json:"config"`
+	}{Name: name, Frozen: s.frozenConfig(name), Config: cfg})
+}
+
+// handleConfigCreate validates and stores a new user config.
+func (s *Server) handleConfigCreate(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Name   string          `json:"name"`
+		Config json.RawMessage `json:"config"`
+	}
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	if !configNamePattern.MatchString(req.Name) {
+		writeError(w, http.StatusBadRequest, "nama config harus ^[a-z0-9][a-z0-9-]{2,39}$")
+		return
+	}
+	if s.frozenConfig(req.Name) {
+		writeError(w, http.StatusConflict, "config bawaan tidak bisa ditimpa")
+		return
+	}
+	if _, err := os.Stat(filepath.Join(s.userConfigDir(), req.Name+".json")); err == nil {
+		writeError(w, http.StatusConflict, "nama config sudah dipakai")
+		return
+	}
+	cfg, err := decodeInlineConfig(req.Config)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	data, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "gagal menyimpan config")
+		return
+	}
+	if err := os.MkdirAll(s.userConfigDir(), 0o755); err != nil {
+		writeError(w, http.StatusInternalServerError, "gagal menyimpan config")
+		return
+	}
+	path := filepath.Join(s.userConfigDir(), req.Name+".json")
+	if err := os.WriteFile(path, append(data, '\n'), 0o644); err != nil {
+		writeError(w, http.StatusInternalServerError, "gagal menyimpan config")
+		return
+	}
+	writeJSON(w, http.StatusCreated, summaryOf(req.Name, false, cfg))
 }

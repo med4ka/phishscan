@@ -48,6 +48,9 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
 	s.mux.HandleFunc("POST /api/scan", s.handleScan)
+	s.mux.HandleFunc("GET /api/configs", s.handleConfigList)
+	s.mux.HandleFunc("GET /api/configs/{name}", s.handleConfigGet)
+	s.mux.HandleFunc("POST /api/configs", s.handleConfigCreate)
 }
 
 // handleHealth reports that the process is alive.
