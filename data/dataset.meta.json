@@ -9,8 +9,8 @@
     "tranco": "",
     "n_tranco": 0,
     "manual": "data/manual.csv",
-    "n_phish": 500,
-    "n_legit": 500,
+    "n_phish": 2000,
+    "n_legit": 2000,
     "seed": 42,
     "out": "data/dataset.csv"
   },
@@ -31,7 +31,7 @@
       "split": "test",
       "source": "src",
       "synthetic": false,
-      "rows": 250
+      "rows": 1000
     },
     {
       "label": "legit",
@@ -45,7 +45,7 @@
       "split": "tune",
       "source": "src",
       "synthetic": false,
-      "rows": 250
+      "rows": 1000
     },
     {
       "label": "phishing",
@@ -59,7 +59,7 @@
       "split": "test",
       "source": "src",
       "synthetic": false,
-      "rows": 250
+      "rows": 1000
     },
     {
       "label": "phishing",
@@ -73,7 +73,7 @@
       "split": "tune",
       "source": "src",
       "synthetic": false,
-      "rows": 250
+      "rows": 1000
     }
   ],
   "dropped": {
@@ -85,30 +85,30 @@
     {
       "label": "legit",
       "split": "test",
-      "rows": 266,
+      "rows": 1016,
       "with_path": 16,
-      "percent": 6.02
+      "percent": 1.57
     },
     {
       "label": "legit",
       "split": "tune",
-      "rows": 266,
+      "rows": 1016,
       "with_path": 15,
-      "percent": 5.64
+      "percent": 1.48
     },
     {
       "label": "phishing",
       "split": "test",
-      "rows": 265,
-      "with_path": 74,
-      "percent": 27.92
+      "rows": 1015,
+      "with_path": 252,
+      "percent": 24.83
     },
     {
       "label": "phishing",
       "split": "tune",
-      "rows": 266,
-      "with_path": 79,
-      "percent": 29.7
+      "rows": 1016,
+      "with_path": 272,
+      "percent": 26.77
     }
   ]
 }
