@@ -91,6 +91,7 @@ type record struct {
 	url       string
 	label     string
 	source    string
+	split     string
 	synthetic bool
 }
 
@@ -130,10 +131,26 @@ func Run(opts Options, w io.Writer) (Report, error) {
 		return Report{}, err
 	}
 
+	report, strictErrors := score(opts.Name, opts.Split, sha256Hex(data), cfg, rows, opts.IncludeSynthetic)
+
+	if err := writeReport(opts, report); err != nil {
+		return Report{}, err
+	}
+	if opts.Split == "tune" || opts.Final {
+		if err := writeErrors(opts, strictErrors); err != nil {
+			return Report{}, err
+		}
+	}
+	printSummary(w, report)
+	return report, nil
+}
+
+// score runs the engine over rows and builds the report plus the strict error list.
+func score(name, split, sha string, cfg engine.Config, rows []record, includeSynthetic bool) (Report, []errorRow) {
 	report := Report{
-		Name:          opts.Name,
-		Split:         opts.Split,
-		DatasetSHA256: sha256Hex(data),
+		Name:          name,
+		Split:         split,
+		DatasetSHA256: sha,
 		Config:        cfg,
 		ScoreHist:     map[string][]int{"phishing": make([]int, 10), "legit": make([]int, 10)},
 	}
@@ -167,7 +184,7 @@ func Run(opts Options, w io.Writer) (Report, error) {
 		addConfusion(&slice.Lenient, row.label, result.Score, cfg.ThresholdSuspicious)
 
 		// Synthetic rows are excluded from the headline metrics unless asked for.
-		if row.synthetic && !opts.IncludeSynthetic {
+		if row.synthetic && !includeSynthetic {
 			continue
 		}
 		isPhish := row.label == "phishing"
@@ -203,17 +220,7 @@ func Run(opts Options, w io.Writer) (Report, error) {
 	report.Metrics.Lenient.fill()
 	report.BySlice = flattenSlices(slicesIdx)
 	report.ByFeature = featureRows(featureIDs, phishHits, legitHits, mainPhish)
-
-	if err := writeReport(opts, report); err != nil {
-		return Report{}, err
-	}
-	if opts.Split == "tune" || opts.Final {
-		if err := writeErrors(opts, strictErrors); err != nil {
-			return Report{}, err
-		}
-	}
-	printSummary(w, report)
-	return report, nil
+	return report, strictErrors
 }
 
 // loadConfig returns the default config or the file at path.
@@ -269,6 +276,7 @@ func readDataset(data []byte, split string) ([]record, error) {
 			url:       strings.TrimSpace(row[cols["url"]]),
 			label:     label,
 			source:    strings.TrimSpace(row[cols["source"]]),
+			split:     strings.TrimSpace(row[cols["split"]]),
 			synthetic: synthetic,
 		})
 	}

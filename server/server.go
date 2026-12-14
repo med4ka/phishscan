@@ -6,6 +6,9 @@ package server
 import (
 	"log/slog"
 	"net/http"
+	"sync"
+
+	"github.com/med4ka/phishscan/eval"
 )
 
 // Config holds the runtime paths and CORS origin for the server.
@@ -22,6 +25,9 @@ type Server struct {
 	log         *slog.Logger
 	mux         *http.ServeMux
 	cache       evalCache
+	datasetOnce sync.Once
+	dataset     *eval.Dataset
+	datasetErr  error
 }
 
 // New builds the API server with its routes and middleware.
@@ -59,6 +65,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/eval/search/{name}", s.handleEvalRelated(".search.json", "hasil search tidak ada"))
 	s.mux.HandleFunc("GET /api/eval/ablation/{name}", s.handleEvalRelated(".ablation.json", "hasil ablasi tidak ada"))
 	s.mux.HandleFunc("GET /api/dataset/meta", s.handleDatasetMeta)
+	s.mux.HandleFunc("POST /api/eval/tune", s.handleEvalTune)
 }
 
 // handleHealth reports that the process is alive.
