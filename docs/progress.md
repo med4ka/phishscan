@@ -35,6 +35,7 @@ Fase aktif: **0 (kunci judul)**
 - [x] Evaluator: confusion matrix + metrik
 - [x] Jalankan baseline
 - [x] Tuning bobot/threshold di tuning set (tag `tuned-v1`, lihat `data/configs/` dan `data/eval/*.search.json`)
+- [x] Analisis error F04 (`docs/error-analysis-v1.md`) + eksperimen v2 `keyword_scope = "host"` (tag `logic-v2`, `docs/experiment-v2.md`)
 - [ ] Jalankan final di test set
 - [ ] Analisis error (10 FP, 10 FN)
 
