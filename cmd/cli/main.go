@@ -32,6 +32,8 @@ Pemakaian:
                               cari bobot dan threshold di split tune
   phishscan ablate --dataset <csv> --split tune --config <path> --name <nama>
                               matikan tiap fitur dan ukur selisih metrik
+  phishscan report --dir data/eval --out docs/results-summary.md
+                              rangkum semua JSON evaluasi jadi satu Markdown
 
 Opsi scan:
   --config path      file config JSON (default: config bawaan)
@@ -76,6 +78,8 @@ func run(args []string) error {
 		return tuneCommand(args[1:])
 	case "ablate":
 		return ablateCommand(args[1:])
+	case "report":
+		return reportCommand(args[1:])
 	case "dataset":
 		return datasetCommand(args[1:])
 	case "help", "-h", "--help":
