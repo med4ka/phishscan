@@ -52,19 +52,19 @@ export const TONES: Record<
   safe: {
     text: "text-safe",
     surface: "bg-safe-surface",
-    border: "border-safe/45",
+    border: "border-safe-border",
     bar: "bg-safe",
   },
   suspicious: {
     text: "text-suspicious",
     surface: "bg-suspicious-surface",
-    border: "border-suspicious/45",
+    border: "border-suspicious-border",
     bar: "bg-suspicious",
   },
   phishing: {
     text: "text-phishing",
     surface: "bg-phishing-surface",
-    border: "border-phishing/45",
+    border: "border-phishing-border",
     bar: "bg-phishing",
   },
 }

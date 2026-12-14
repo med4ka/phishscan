@@ -46,7 +46,7 @@ export function UrlAnatomy({ parsed }: { parsed: ParsedURL }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2
           id="anatomi-url"
-          className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+          className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
         >
           Anatomi URL
         </h2>
@@ -57,7 +57,7 @@ export function UrlAnatomy({ parsed }: { parsed: ParsedURL }) {
             badges.map((badge) => (
               <span
                 key={badge}
-                className="rounded-sm border border-phishing/40 bg-phishing-surface px-2 py-0.5 text-xs font-medium text-phishing"
+                className="rounded-sm border border-phishing-border bg-phishing-surface px-2 py-0.5 text-xs font-medium text-phishing"
               >
                 {badge}
               </span>
@@ -107,7 +107,7 @@ export function UrlAnatomy({ parsed }: { parsed: ParsedURL }) {
         </li>
       </ul>
 
-      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-3 text-xs sm:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border pt-3 text-xs">
         <div>
           <dt className="text-muted-foreground">Host</dt>
           <dd className="font-mono [overflow-wrap:anywhere]">

@@ -41,18 +41,22 @@
   --color-card: var(--card);
   --color-safe: var(--safe);
   --color-safe-surface: var(--safe-surface);
-  --color-suspicious: var(--suspicious);
-  --color-suspicious-surface: var(--suspicious-surface);
-  --color-phishing: var(--phishing);
-  --color-phishing-surface: var(--phishing-surface);
-  --color-info: var(--info);
-  --color-info-surface: var(--info-surface);
+  --color-safe-border: var(--safe-border);
   --color-safe-zone: var(--safe-zone);
   --color-safe-ink: var(--safe-ink);
+  --color-suspicious: var(--suspicious);
+  --color-suspicious-surface: var(--suspicious-surface);
+  --color-suspicious-border: var(--suspicious-border);
   --color-suspicious-zone: var(--suspicious-zone);
   --color-suspicious-ink: var(--suspicious-ink);
+  --color-phishing: var(--phishing);
+  --color-phishing-surface: var(--phishing-surface);
+  --color-phishing-border: var(--phishing-border);
   --color-phishing-zone: var(--phishing-zone);
   --color-phishing-ink: var(--phishing-ink);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
+  --color-info-border: var(--info-border);
   --color-scheme: var(--scheme);
   --color-host: var(--host);
   --color-path: var(--path);
@@ -66,107 +70,115 @@
 }
 
 :root {
-  --background: oklch(0.969 0.006 155);
-  --foreground: oklch(0.25 0.014 165);
-  --card: oklch(0.991 0.004 155);
-  --card-foreground: oklch(0.25 0.014 165);
-  --popover: oklch(0.991 0.004 155);
-  --popover-foreground: oklch(0.25 0.014 165);
-  --primary: oklch(0.33 0.045 165);
-  --primary-foreground: oklch(0.985 0.004 155);
-  --secondary: oklch(0.935 0.008 155);
-  --secondary-foreground: oklch(0.3 0.02 165);
-  --muted: oklch(0.935 0.008 155);
-  --muted-foreground: oklch(0.475 0.014 165);
-  --accent: oklch(0.913 0.014 165);
-  --accent-foreground: oklch(0.27 0.02 165);
-  --destructive: oklch(0.52 0.16 27);
-  --border: oklch(0.878 0.01 160);
-  --input: oklch(0.855 0.012 160);
-  --ring: oklch(0.52 0.05 165);
+  --background: oklch(0.985 0.002 250);
+  --foreground: oklch(0.25 0.012 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.012 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.012 250);
+  --primary: oklch(0.29 0.014 250);
+  --primary-foreground: oklch(0.99 0.002 250);
+  --secondary: oklch(0.962 0.004 250);
+  --secondary-foreground: oklch(0.3 0.014 250);
+  --muted: oklch(0.966 0.004 250);
+  --muted-foreground: oklch(0.465 0.016 250);
+  --accent: oklch(0.945 0.006 250);
+  --accent-foreground: oklch(0.28 0.014 250);
+  --destructive: oklch(0.5 0.18 27);
+  --border: oklch(0.9 0.006 250);
+  --input: oklch(0.87 0.008 250);
+  --ring: oklch(0.52 0.05 250);
   --radius: 0.5rem;
-  --safe: oklch(0.46 0.1 158);
-  --safe-surface: oklch(0.93 0.03 158);
-  --suspicious: oklch(0.5 0.11 72);
-  --suspicious-surface: oklch(0.945 0.045 85);
-  --phishing: oklch(0.5 0.16 27);
-  --phishing-surface: oklch(0.936 0.035 27);
-  --info: oklch(0.48 0.11 245);
-  --info-surface: oklch(0.945 0.025 245);
-  --safe-zone: oklch(0.86 0.09 158);
-  --safe-ink: oklch(0.3 0.09 158);
-  --suspicious-zone: oklch(0.89 0.11 85);
-  --suspicious-ink: oklch(0.36 0.09 72);
-  --phishing-zone: oklch(0.87 0.09 27);
-  --phishing-ink: oklch(0.37 0.13 27);
-  --scheme: oklch(0.52 0.05 250);
-  --host: oklch(0.44 0.08 165);
-  --path: oklch(0.48 0.07 315);
-  --chart-1: oklch(0.46 0.1 158);
-  --chart-2: oklch(0.5 0.11 72);
-  --chart-3: oklch(0.5 0.16 27);
-  --chart-4: oklch(0.44 0.08 165);
-  --chart-5: oklch(0.52 0.05 250);
-  --sidebar: oklch(0.991 0.004 155);
-  --sidebar-foreground: oklch(0.25 0.014 165);
-  --sidebar-primary: oklch(0.33 0.045 165);
-  --sidebar-primary-foreground: oklch(0.985 0.004 155);
-  --sidebar-accent: oklch(0.935 0.008 155);
-  --sidebar-accent-foreground: oklch(0.27 0.02 165);
-  --sidebar-border: oklch(0.878 0.01 160);
-  --sidebar-ring: oklch(0.52 0.05 165);
+  --safe: oklch(0.51 0.11 163);
+  --suspicious: oklch(0.54 0.12 65);
+  --phishing: oklch(0.51 0.19 27);
+  --info: oklch(0.5 0.12 240);
+  --scheme: oklch(0.48 0.02 250);
+  --host: oklch(0.42 0.06 165);
+  --path: oklch(0.45 0.07 305);
+  --safe-surface: color-mix(in oklab, var(--safe) 11%, var(--card));
+  --safe-border: color-mix(in oklab, var(--safe) 32%, var(--card));
+  --suspicious-surface: color-mix(in oklab, var(--suspicious) 11%, var(--card));
+  --suspicious-border: color-mix(in oklab, var(--suspicious) 32%, var(--card));
+  --phishing-surface: color-mix(in oklab, var(--phishing) 11%, var(--card));
+  --phishing-border: color-mix(in oklab, var(--phishing) 32%, var(--card));
+  --info-surface: color-mix(in oklab, var(--info) 10%, var(--card));
+  --info-border: color-mix(in oklab, var(--info) 30%, var(--card));
+  --safe-zone: oklch(0.86 0.08 163);
+  --safe-ink: oklch(0.32 0.08 163);
+  --suspicious-zone: oklch(0.9 0.1 78);
+  --suspicious-ink: oklch(0.38 0.09 70);
+  --phishing-zone: oklch(0.87 0.08 27);
+  --phishing-ink: oklch(0.38 0.13 27);
+  --chart-1: oklch(0.51 0.11 163);
+  --chart-2: oklch(0.54 0.12 65);
+  --chart-3: oklch(0.51 0.19 27);
+  --chart-4: oklch(0.5 0.12 240);
+  --chart-5: oklch(0.45 0.02 250);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.25 0.012 250);
+  --sidebar-primary: oklch(0.29 0.014 250);
+  --sidebar-primary-foreground: oklch(0.99 0.002 250);
+  --sidebar-accent: oklch(0.962 0.004 250);
+  --sidebar-accent-foreground: oklch(0.28 0.014 250);
+  --sidebar-border: oklch(0.9 0.006 250);
+  --sidebar-ring: oklch(0.52 0.05 250);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.208 0.012 165);
-    --foreground: oklch(0.928 0.008 155);
-    --card: oklch(0.248 0.014 165);
-    --card-foreground: oklch(0.928 0.008 155);
-    --popover: oklch(0.248 0.014 165);
-    --popover-foreground: oklch(0.928 0.008 155);
-    --primary: oklch(0.88 0.03 160);
-    --primary-foreground: oklch(0.208 0.012 165);
-    --secondary: oklch(0.3 0.016 165);
-    --secondary-foreground: oklch(0.928 0.008 155);
-    --muted: oklch(0.3 0.016 165);
-    --muted-foreground: oklch(0.715 0.012 160);
-    --accent: oklch(0.33 0.02 165);
-    --accent-foreground: oklch(0.928 0.008 155);
+    --background: oklch(0.17 0.006 250);
+    --foreground: oklch(0.94 0.004 250);
+    --card: oklch(0.21 0.008 250);
+    --card-foreground: oklch(0.94 0.004 250);
+    --popover: oklch(0.21 0.008 250);
+    --popover-foreground: oklch(0.94 0.004 250);
+    --primary: oklch(0.92 0.004 250);
+    --primary-foreground: oklch(0.19 0.006 250);
+    --secondary: oklch(0.26 0.01 250);
+    --secondary-foreground: oklch(0.94 0.004 250);
+    --muted: oklch(0.26 0.01 250);
+    --muted-foreground: oklch(0.73 0.012 250);
+    --accent: oklch(0.29 0.012 250);
+    --accent-foreground: oklch(0.94 0.004 250);
     --destructive: oklch(0.68 0.16 27);
-    --border: oklch(0.36 0.016 165);
-    --input: oklch(0.4 0.018 165);
-    --ring: oklch(0.62 0.04 160);
-    --safe: oklch(0.78 0.11 158);
-    --safe-surface: oklch(0.29 0.045 158);
-    --suspicious: oklch(0.82 0.11 80);
-    --suspicious-surface: oklch(0.31 0.05 80);
-    --phishing: oklch(0.75 0.14 27);
-    --phishing-surface: oklch(0.3 0.06 27);
-    --info: oklch(0.8 0.09 245);
-    --info-surface: oklch(0.29 0.045 245);
-    --safe-zone: oklch(0.42 0.08 158);
-    --safe-ink: oklch(0.93 0.07 158);
-    --suspicious-zone: oklch(0.45 0.09 80);
+    --border: oklch(0.31 0.01 250);
+    --input: oklch(0.35 0.012 250);
+    --ring: oklch(0.62 0.05 250);
+    --safe: oklch(0.78 0.13 163);
+    --suspicious: oklch(0.83 0.12 82);
+    --phishing: oklch(0.74 0.16 25);
+    --info: oklch(0.78 0.1 240);
+    --scheme: oklch(0.74 0.02 250);
+    --host: oklch(0.79 0.08 165);
+    --path: oklch(0.78 0.08 305);
+    --safe-surface: color-mix(in oklab, var(--safe) 14%, var(--card));
+    --safe-border: color-mix(in oklab, var(--safe) 32%, var(--card));
+    --suspicious-surface: color-mix(in oklab, var(--suspicious) 14%, var(--card));
+    --suspicious-border: color-mix(in oklab, var(--suspicious) 32%, var(--card));
+    --phishing-surface: color-mix(in oklab, var(--phishing) 14%, var(--card));
+    --phishing-border: color-mix(in oklab, var(--phishing) 32%, var(--card));
+    --info-surface: color-mix(in oklab, var(--info) 12%, var(--card));
+    --info-border: color-mix(in oklab, var(--info) 30%, var(--card));
+    --safe-zone: oklch(0.42 0.08 163);
+    --safe-ink: oklch(0.93 0.07 163);
+    --suspicious-zone: oklch(0.45 0.09 78);
     --suspicious-ink: oklch(0.95 0.08 85);
     --phishing-zone: oklch(0.42 0.11 27);
     --phishing-ink: oklch(0.93 0.07 27);
-    --scheme: oklch(0.75 0.07 250);
-    --host: oklch(0.79 0.09 160);
-    --path: oklch(0.78 0.08 315);
-    --chart-1: oklch(0.78 0.11 158);
-    --chart-2: oklch(0.82 0.11 80);
-    --chart-3: oklch(0.75 0.14 27);
-    --chart-4: oklch(0.79 0.09 160);
-    --chart-5: oklch(0.75 0.07 250);
-    --sidebar: oklch(0.248 0.014 165);
-    --sidebar-foreground: oklch(0.928 0.008 155);
-    --sidebar-primary: oklch(0.88 0.03 160);
-    --sidebar-primary-foreground: oklch(0.208 0.012 165);
-    --sidebar-accent: oklch(0.3 0.016 165);
-    --sidebar-accent-foreground: oklch(0.928 0.008 155);
-    --sidebar-border: oklch(0.36 0.016 165);
-    --sidebar-ring: oklch(0.62 0.04 160);
+    --chart-1: oklch(0.78 0.13 163);
+    --chart-2: oklch(0.83 0.12 82);
+    --chart-3: oklch(0.74 0.16 25);
+    --chart-4: oklch(0.78 0.1 240);
+    --chart-5: oklch(0.73 0.012 250);
+    --sidebar: oklch(0.21 0.008 250);
+    --sidebar-foreground: oklch(0.94 0.004 250);
+    --sidebar-primary: oklch(0.92 0.004 250);
+    --sidebar-primary-foreground: oklch(0.19 0.006 250);
+    --sidebar-accent: oklch(0.29 0.012 250);
+    --sidebar-accent-foreground: oklch(0.94 0.004 250);
+    --sidebar-border: oklch(0.31 0.01 250);
+    --sidebar-ring: oklch(0.62 0.05 250);
   }
 }
 
@@ -176,17 +188,41 @@
   }
   body {
     @apply bg-background text-foreground;
-    background-image: linear-gradient(
-      to bottom,
-      color-mix(in oklch, var(--background), var(--foreground) 2%),
-      var(--background) 24rem
-    );
-    background-repeat: no-repeat;
   }
   html {
     @apply font-sans;
   }
   ::selection {
-    background: color-mix(in oklch, var(--primary), transparent 78%);
+    background: color-mix(in oklab, var(--primary), transparent 82%);
+  }
+}
+
+@layer utilities {
+  /* fade-rise animates a result block in without moving focus targets. */
+  .fade-rise {
+    animation: fade-rise 180ms ease-out both;
+  }
+
+  @keyframes fade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-rise {
+      animation: none;
+    }
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
   }
 }

@@ -10,9 +10,9 @@ const zoneClass = {
 
 // markerClass colours the score chip by the zone it lands in.
 const markerClass = {
-  safe: "border-safe/50 bg-card text-safe",
-  suspicious: "border-suspicious/50 bg-card text-suspicious",
-  phishing: "border-phishing/50 bg-card text-phishing",
+  safe: "border-safe-border bg-card text-safe",
+  suspicious: "border-suspicious-border bg-card text-suspicious",
+  phishing: "border-phishing-border bg-card text-phishing",
 } as const
 
 // alignClass keeps the chip inside the bar at both ends.
@@ -50,10 +50,10 @@ export function SegmentedScoreBar({
               )}
               style={{ width: `${zone.widthPct}%` }}
             >
-              <span className="hidden px-1 text-[0.7rem] font-medium whitespace-nowrap @min-[6rem]:inline">
+              <span className="hidden px-0.5 text-xs font-medium whitespace-nowrap @min-[5.5rem]:inline">
                 {zone.label}
               </span>
-              <span className="hidden px-1 text-[0.7rem] font-medium whitespace-nowrap @min-[2.4rem]:inline @min-[6rem]:hidden">
+              <span className="px-0.5 text-xs font-medium whitespace-nowrap @min-[5.5rem]:hidden">
                 {zone.label === "Mencurigakan" ? "Curiga" : zone.label}
               </span>
             </div>
@@ -66,7 +66,7 @@ export function SegmentedScoreBar({
         >
           <span
             className={cn(
-              "absolute top-0 rounded-sm border px-1.5 py-0.5 font-mono text-[0.7rem] leading-none font-semibold whitespace-nowrap",
+              "absolute top-0 rounded-sm border px-1.5 py-0.5 font-mono text-xs leading-none font-semibold whitespace-nowrap",
               markerClass[current.tone],
               alignClass[model.markerAlign],
             )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { GitCompareArrows, History, ScanLine } from "lucide-react";
+import { GitCompareArrows, ScanLine } from "lucide-react";
 import { ApiError, api } from "@/lib/api";
 import type { ConfigSummary, ScanResponse } from "@/lib/types";
 import {
@@ -10,7 +10,7 @@ import {
   getHistorySnapshot,
   subscribeHistory,
 } from "@/lib/history";
-import { labelInfo, withScheme } from "@/lib/format";
+import { withScheme } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -23,6 +23,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CompareTable, toCompareRow, type CompareRow } from "./compare-table";
+import { HistoryPanel } from "./history-panel";
 import { SignalList } from "./signal-list";
 import { UrlAnatomy } from "./url-anatomy";
 import { SafetyWarning, VerdictCard } from "./verdict-card";
@@ -143,7 +144,8 @@ export function ScanClient() {
     void scan(target, config);
   }
 
-  async function runCompare() {    const value = url.trim();
+  async function runCompare() {
+    const value = url.trim();
     if (!value) {
       setError("Masukkan URL dulu, lalu bandingkan.");
       inputRef.current?.focus();
@@ -177,11 +179,22 @@ export function ScanClient() {
     }
   }
 
+  const historyPanel = (
+    <HistoryPanel
+      history={history}
+      onPick={(entry) => {
+        setUrl(entry.url);
+        setConfig(entry.config);
+        inputRef.current?.focus();
+      }}
+    />
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <section
         aria-labelledby="form-scan"
-        className="rounded-xl bg-card px-4 py-5 ring-1 ring-foreground/10 sm:px-5"
+        className="rounded-xl border border-border bg-card px-4 py-5 sm:px-5"
       >
         <h2 id="form-scan" className="sr-only">
           Form scan URL
@@ -196,35 +209,45 @@ export function ScanClient() {
           <div>
             <label
               htmlFor="url"
-              className="mb-1.5 block text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+              className="mb-1.5 block text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
             >
               URL yang diperiksa
             </label>
-            <Input
-              ref={inputRef}
-              id="url"
-              name="url"
-              type="text"
-              inputMode="url"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder="https://contoh.co.id/login"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-              aria-describedby="url-hint"
-              aria-invalid={error ? true : undefined}
-              className="h-11 rounded-lg bg-background px-3 font-mono text-sm sm:text-base"
-            />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input
+                ref={inputRef}
+                id="url"
+                name="url"
+                type="text"
+                inputMode="url"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="https://contoh.co.id/login"
+                value={url}
+                onChange={(event) => setUrl(event.target.value)}
+                aria-describedby="url-hint"
+                aria-invalid={error ? true : undefined}
+                className="h-12 rounded-lg sm:flex-1 bg-background px-3 font-mono text-sm sm:text-base"
+              />
+              <Button
+                type="submit"
+                disabled={loading !== null}
+                className="h-12 shrink-0 px-5"
+              >
+                <ScanLine data-icon="inline-start" />
+                {loading === "scan" ? "Memeriksa…" : "Scan"}
+              </Button>
+            </div>
             <p id="url-hint" className="mt-1.5 text-xs text-muted-foreground">
               Teks URL saja; server tidak membuka halaman apa pun.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
             <div>
               <span
                 id="config-label"
-                className="mb-1.5 block text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+                className="mb-1.5 block text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
               >
                 Konfigurasi
               </span>
@@ -249,43 +272,35 @@ export function ScanClient() {
                 </Select>
                 <span
                   className={cn(
-                    "rounded-sm border px-1.5 py-0.5 font-mono text-[0.65rem] tracking-wide uppercase",
+                    "rounded-sm border px-1.5 py-0.5 font-mono text-xs tracking-wide uppercase",
                     current.frozen
                       ? "border-border text-muted-foreground"
-                      : "border-suspicious/40 bg-suspicious-surface text-suspicious",
+                      : "border-suspicious-border bg-suspicious-surface text-suspicious",
                   )}
                 >
                   {current.frozen ? "beku" : "user"}
                 </span>
               </div>
-              <p className="mt-1.5 font-mono text-[0.7rem] text-muted-foreground">
+              <p className="mt-1.5 font-mono text-xs text-muted-foreground">
                 ambang {current.threshold_suspicious} / {current.threshold_phishing}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 sm:ml-auto">
-              <Button type="submit" disabled={loading !== null} className="h-9 px-4">
-                <ScanLine data-icon="inline-start" />
-                {loading === "scan" ? "Memeriksa…" : "Scan"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={loading !== null}
-                onClick={() => void runCompare()}
-                className="h-9 px-4"
-              >
-                <GitCompareArrows data-icon="inline-start" />
-                {loading === "compare" ? "Membandingkan…" : "Bandingkan konfigurasi"}
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={loading !== null}
+              onClick={() => void runCompare()}
+              className="h-9 px-4 sm:ml-auto"
+            >
+              <GitCompareArrows data-icon="inline-start" />
+              {loading === "compare" ? "Membandingkan…" : "Bandingkan konfigurasi"}
+            </Button>
           </div>
         </form>
 
         <div className="mt-4 border-t border-border pt-3">
-          <p className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            Contoh URL
-          </p>
+          <p className="text-xs text-muted-foreground">Coba contoh:</p>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {examples.map((example) => (
               <li key={example.url}>
@@ -296,7 +311,7 @@ export function ScanClient() {
                     setUrl(example.url);
                     void scan(example.url, config);
                   }}
-                  className="max-w-[16rem] truncate rounded-md border border-border bg-background px-2 py-1 font-mono text-[0.7rem] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="max-w-[16rem] truncate rounded-md border border-border bg-background px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {example.url.replace(/^https?:\/\//, "")}
                 </button>
@@ -305,8 +320,6 @@ export function ScanClient() {
           </ul>
         </div>
       </section>
-
-      <SafetyWarning />
 
       <div aria-live="polite" aria-busy={loading !== null} className="space-y-3">
         {loading ? <ScanSkeleton /> : null}
@@ -319,78 +332,31 @@ export function ScanClient() {
         ) : null}
 
         {!loading && data ? (
-          <>
-            <VerdictCard
-              data={data}
-              onRescanScheme={rescanScheme}
-              busy={loading !== null}
-            />
-            <UrlAnatomy parsed={data.parsed} />
-            <SignalList findings={data.result.findings} />
-          </>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+            <div className="fade-rise min-w-0 space-y-4">
+              <VerdictCard
+                data={data}
+                onRescanScheme={rescanScheme}
+                busy={loading !== null}
+              />
+              <SignalList findings={data.result.findings} />
+              <SafetyWarning />
+            </div>
+            <div className="fade-rise min-w-0 space-y-4">
+              <UrlAnatomy parsed={data.parsed} />
+              {historyPanel}
+            </div>
+          </div>
         ) : null}
 
-        {!loading && compare ? <CompareTable rows={compare} /> : null}
-      </div>
+        {!loading && compare ? (
+          <div className="fade-rise min-w-0 space-y-4">
+            <CompareTable rows={compare} />
+          </div>
+        ) : null}
 
-      <section
-        aria-labelledby="riwayat"
-        className="rounded-xl bg-card px-4 py-4 ring-1 ring-foreground/10"
-      >
-        <div className="flex items-center gap-2">
-          <History className="size-4 text-muted-foreground" aria-hidden="true" />
-          <h2
-            id="riwayat"
-            className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
-          >
-            Riwayat terakhir
-          </h2>
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Tersimpan di peramban ini saja, maksimal 10 scan.
-        </p>
-        {history.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Belum ada scan.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-border">
-            {history.map((entry) => {
-              const info = labelInfo(entry.label);
-              return (
-                <li key={`${entry.url}-${entry.config}-${entry.at}`}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUrl(entry.url);
-                      setConfig(entry.config);
-                      inputRef.current?.focus();
-                    }}
-                    className="flex w-full items-center gap-3 py-2 text-left hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    title={`Isi form dengan ${entry.url}`}
-                  >
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-sm px-1.5 py-0.5 text-[0.65rem]",
-                        info.tone === "safe" && "bg-safe-surface text-safe",
-                        info.tone === "suspicious" &&
-                          "bg-suspicious-surface text-suspicious",
-                        info.tone === "phishing" && "bg-phishing-surface text-phishing",
-                      )}
-                    >
-                      {info.text}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate font-mono text-xs">
-                      {entry.url}
-                    </span>
-                    <span className="shrink-0 font-mono text-[0.7rem] text-muted-foreground">
-                      {entry.config} · {entry.score}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+        {!loading && !data && !compare ? historyPanel : null}
+      </div>
     </div>
   );
 }

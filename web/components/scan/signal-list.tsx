@@ -1,28 +1,45 @@
+import { Check } from "lucide-react"
 import { groupFindings, signalHeadline } from "@/lib/format"
 import type { Finding } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-// SignalRow is one feature line with weight and evidence.
+// WeightBadge shows one feature's contribution to the score.
+function WeightBadge({ weight, muted }: { weight: number; muted?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-sm border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums",
+        muted
+          ? "border-border text-muted-foreground"
+          : "border-foreground/20 bg-foreground/5 text-foreground",
+      )}
+    >
+      +{weight}
+    </span>
+  )
+}
+
+// SignalRow is one feature line with id badge, weight, and evidence.
 function SignalRow({ finding, muted }: { finding: Finding; muted?: boolean }) {
   return (
     <li
       className={cn(
-        "grid grid-cols-[3.25rem_1fr_auto] items-start gap-x-3 gap-y-1 border-t border-border/70 px-1 py-2.5 first:border-t-0",
+        "flex items-start gap-2.5 border-t border-border/70 px-1 py-2.5 first:border-t-0",
         muted && "text-muted-foreground",
       )}
     >
-      <span className="font-mono text-xs text-muted-foreground">{finding.id}</span>
-      <div className="min-w-0">
-        <p className={cn("text-sm font-medium", muted && "font-normal")}>
+      <span className="mt-0.5 shrink-0 rounded-sm border border-border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+        {finding.id}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className={cn("text-sm font-semibold", muted && "font-normal")}>
           {finding.name}
         </p>
         {finding.triggered && finding.evidence ? (
           <p className="mt-0.5 text-xs text-muted-foreground">{finding.evidence}</p>
         ) : null}
       </div>
-      <span className="font-mono text-xs whitespace-nowrap">
-        +{finding.weight}
-      </span>
+      <WeightBadge weight={finding.weight} muted={muted || !finding.triggered} />
     </li>
   )
 }
@@ -34,16 +51,14 @@ export function SignalList({ findings }: { findings: Finding[] }) {
   return (
     <section
       aria-labelledby="sinyal"
-      className="rounded-xl bg-card px-4 py-4 ring-1 ring-foreground/10"
+      className="rounded-xl border border-border bg-card px-4 py-4"
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2
-          id="sinyal"
-          className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
-        >
-          {signalHeadline(findings)}
-        </h2>
-      </div>
+      <h2
+        id="sinyal"
+        className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
+      >
+        {signalHeadline(findings)}
+      </h2>
 
       {groups.triggered.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -59,7 +74,8 @@ export function SignalList({ findings }: { findings: Finding[] }) {
 
       {groups.inactive.length > 0 ? (
         <details className="group mt-3 border-t border-border pt-2">
-          <summary className="cursor-pointer rounded-sm text-xs text-muted-foreground marker:text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+          <summary className="flex cursor-pointer items-center gap-1.5 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Check className="size-3.5 shrink-0" aria-hidden="true" />
             Tidak terpicu ({groups.inactive.length})
           </summary>
           <ul className="mt-1">

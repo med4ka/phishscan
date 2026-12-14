@@ -75,6 +75,13 @@ export function addHistory(entry: HistoryEntry): HistoryEntry[] {
   return kept
 }
 
+// clearHistory empties the saved list and notifies subscribers.
+export function clearHistory(): void {
+  saveHistory([])
+  snapshot = []
+  for (const listener of listeners) listener()
+}
+
 // isEntry guards against malformed JSON in localStorage.
 function isEntry(value: unknown): value is HistoryEntry {
   if (!value || typeof value !== "object") return false

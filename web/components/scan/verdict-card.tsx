@@ -15,7 +15,7 @@ function SchemeNotice({
   busy: boolean
 }) {
   return (
-    <div className="mt-3 rounded-lg border border-info/40 bg-info-surface px-3 py-2.5">
+    <div className="mt-3 rounded-lg border border-info-border bg-info-surface px-3 py-2.5">
       <p className="flex items-center gap-1.5 text-xs font-medium text-info">
         <Info className="size-3.5 shrink-0" aria-hidden="true" />
         Skema tidak ditulis

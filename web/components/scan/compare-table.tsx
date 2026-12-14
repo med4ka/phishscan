@@ -38,7 +38,7 @@ export function CompareTable({ rows }: { rows: CompareRow[] }) {
     >
       <h2
         id="banding"
-        className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
+        className="text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase"
       >
         Perbandingan konfigurasi
       </h2>
