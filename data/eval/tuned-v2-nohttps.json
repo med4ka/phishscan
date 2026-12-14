@@ -1,0 +1,657 @@
+{
+  "name": "tuned-v2-nohttps",
+  "split": "tune",
+  "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+  "config": {
+    "weights": {
+      "F01": 10,
+      "F02": 0,
+      "F03": 10,
+      "F04": 10,
+      "F05": 0,
+      "F06": 10,
+      "F07": 10,
+      "F08": 0,
+      "F09": 10,
+      "F10": 100
+    },
+    "max_subdomains": 3,
+    "keyword_scope": "host",
+    "phishing_keywords": [
+      "login",
+      "signin",
+      "verify",
+      "verifikasi",
+      "secure",
+      "update",
+      "account",
+      "akun",
+      "password",
+      "konfirmasi",
+      "bank",
+      "hadiah",
+      "promo",
+      "claim"
+    ],
+    "threshold_suspicious": 5,
+    "threshold_phishing": 10,
+    "version": 2,
+    "disabled": [
+      "F08"
+    ],
+    "risky_tlds": [
+      "xyz",
+      "top",
+      "icu",
+      "tk",
+      "ml",
+      "ga",
+      "cf",
+      "gq",
+      "click",
+      "buzz",
+      "cyou",
+      "rest",
+      "monster",
+      "cam",
+      "loan",
+      "work",
+      "zip"
+    ],
+    "max_url_length": 75,
+    "max_host_hyphens": 3,
+    "blacklist": [],
+    "brands": [
+      {
+        "name": "BCA",
+        "category": "bank",
+        "aliases": [
+          "bca",
+          "klikbca"
+        ],
+        "official_domains": [
+          "bca.co.id",
+          "klikbca.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Mandiri",
+        "category": "bank",
+        "aliases": [
+          "mandiri",
+          "livin"
+        ],
+        "official_domains": [
+          "bankmandiri.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "BRI",
+        "category": "bank",
+        "aliases": [
+          "bri",
+          "brimo"
+        ],
+        "official_domains": [
+          "bri.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "BNI",
+        "category": "bank",
+        "aliases": [
+          "bni"
+        ],
+        "official_domains": [
+          "bni.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "BSI",
+        "category": "bank",
+        "aliases": [
+          "bsi"
+        ],
+        "official_domains": [
+          "bankbsi.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "CIMB Niaga",
+        "category": "bank",
+        "aliases": [
+          "cimbniaga"
+        ],
+        "official_domains": [
+          "cimbniaga.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Permata",
+        "category": "bank",
+        "aliases": [
+          "permatabank"
+        ],
+        "official_domains": [
+          "permatabank.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Danamon",
+        "category": "bank",
+        "aliases": [
+          "danamon"
+        ],
+        "official_domains": [
+          "danamon.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "BTN",
+        "category": "bank",
+        "aliases": [
+          "btn"
+        ],
+        "official_domains": [
+          "btn.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Jenius",
+        "category": "bank",
+        "aliases": [
+          "jenius"
+        ],
+        "official_domains": [
+          "jenius.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "GoPay",
+        "category": "ewallet",
+        "aliases": [
+          "gopay"
+        ],
+        "official_domains": [
+          "gopay.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "OVO",
+        "category": "ewallet",
+        "aliases": [
+          "ovo"
+        ],
+        "official_domains": [
+          "ovo.id"
+        ],
+        "strict": true
+      },
+      {
+        "name": "DANA",
+        "category": "ewallet",
+        "aliases": [
+          "dana"
+        ],
+        "official_domains": [
+          "dana.id"
+        ],
+        "strict": true
+      },
+      {
+        "name": "LinkAja",
+        "category": "ewallet",
+        "aliases": [
+          "linkaja"
+        ],
+        "official_domains": [
+          "linkaja.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Tokopedia",
+        "category": "ecommerce",
+        "aliases": [
+          "tokopedia"
+        ],
+        "official_domains": [
+          "tokopedia.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Shopee",
+        "category": "ecommerce",
+        "aliases": [
+          "shopee",
+          "shopeepay"
+        ],
+        "official_domains": [
+          "shopee.co.id",
+          "shopee.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Lazada",
+        "category": "ecommerce",
+        "aliases": [
+          "lazada"
+        ],
+        "official_domains": [
+          "lazada.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Bukalapak",
+        "category": "ecommerce",
+        "aliases": [
+          "bukalapak"
+        ],
+        "official_domains": [
+          "bukalapak.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Blibli",
+        "category": "ecommerce",
+        "aliases": [
+          "blibli"
+        ],
+        "official_domains": [
+          "blibli.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Traveloka",
+        "category": "ecommerce",
+        "aliases": [
+          "traveloka"
+        ],
+        "official_domains": [
+          "traveloka.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Tiket",
+        "category": "ecommerce",
+        "aliases": [
+          "tiket"
+        ],
+        "official_domains": [
+          "tiket.com"
+        ],
+        "strict": true
+      },
+      {
+        "name": "Pajak",
+        "category": "layanan publik",
+        "aliases": [
+          "pajak"
+        ],
+        "official_domains": [
+          "pajak.go.id"
+        ],
+        "strict": true
+      },
+      {
+        "name": "BPJS Kesehatan",
+        "category": "layanan publik",
+        "aliases": [
+          "bpjs"
+        ],
+        "official_domains": [
+          "bpjs-kesehatan.go.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "BPJS Ketenagakerjaan",
+        "category": "layanan publik",
+        "aliases": [
+          "bpjsketenagakerjaan"
+        ],
+        "official_domains": [
+          "bpjsketenagakerjaan.go.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "PLN",
+        "category": "layanan publik",
+        "aliases": [
+          "pln"
+        ],
+        "official_domains": [
+          "pln.co.id"
+        ],
+        "strict": true
+      },
+      {
+        "name": "Telkomsel",
+        "category": "layanan publik",
+        "aliases": [
+          "telkomsel"
+        ],
+        "official_domains": [
+          "telkomsel.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "IndiHome",
+        "category": "layanan publik",
+        "aliases": [
+          "indihome"
+        ],
+        "official_domains": [
+          "indihome.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "UIN Jakarta",
+        "category": "kampus",
+        "aliases": [
+          "uinjkt"
+        ],
+        "official_domains": [
+          "uinjkt.ac.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Google",
+        "category": "global",
+        "aliases": [
+          "google"
+        ],
+        "official_domains": [
+          "google.com",
+          "google.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Microsoft",
+        "category": "global",
+        "aliases": [
+          "microsoft"
+        ],
+        "official_domains": [
+          "microsoft.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Apple",
+        "category": "global",
+        "aliases": [
+          "apple"
+        ],
+        "official_domains": [
+          "apple.com"
+        ],
+        "strict": true
+      },
+      {
+        "name": "PayPal",
+        "category": "global",
+        "aliases": [
+          "paypal"
+        ],
+        "official_domains": [
+          "paypal.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Facebook",
+        "category": "global",
+        "aliases": [
+          "facebook"
+        ],
+        "official_domains": [
+          "facebook.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Instagram",
+        "category": "global",
+        "aliases": [
+          "instagram"
+        ],
+        "official_domains": [
+          "instagram.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "WhatsApp",
+        "category": "global",
+        "aliases": [
+          "whatsapp"
+        ],
+        "official_domains": [
+          "whatsapp.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "Netflix",
+        "category": "global",
+        "aliases": [
+          "netflix"
+        ],
+        "official_domains": [
+          "netflix.com"
+        ],
+        "strict": false
+      },
+      {
+        "name": "TikTok",
+        "category": "global",
+        "aliases": [
+          "tiktok"
+        ],
+        "official_domains": [
+          "tiktok.com"
+        ],
+        "strict": false
+      }
+    ]
+  },
+  "metrics": {
+    "strict": {
+      "tp": 282,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 718,
+      "accuracy": 0.6414,
+      "precision": 0.9826,
+      "recall": 0.282,
+      "f1": 0.4382,
+      "fpr": 0.0049
+    },
+    "lenient": {
+      "tp": 282,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 718,
+      "accuracy": 0.6414,
+      "precision": 0.9826,
+      "recall": 0.282,
+      "f1": 0.4382,
+      "fpr": 0.0049
+    }
+  },
+  "by_slice": [
+    {
+      "source": "manual",
+      "synthetic": false,
+      "rows": 16,
+      "strict": {
+        "tp": 0,
+        "fp": 3,
+        "tn": 13,
+        "fn": 0
+      },
+      "lenient": {
+        "tp": 0,
+        "fp": 3,
+        "tn": 13,
+        "fn": 0
+      }
+    },
+    {
+      "source": "manual-synthetic",
+      "synthetic": true,
+      "rows": 16,
+      "strict": {
+        "tp": 16,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      },
+      "lenient": {
+        "tp": 16,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0
+      }
+    },
+    {
+      "source": "src",
+      "synthetic": false,
+      "rows": 2000,
+      "strict": {
+        "tp": 282,
+        "fp": 2,
+        "tn": 998,
+        "fn": 718
+      },
+      "lenient": {
+        "tp": 282,
+        "fp": 2,
+        "tn": 998,
+        "fn": 718
+      }
+    }
+  ],
+  "by_feature": [
+    {
+      "id": "F01",
+      "phishing": 6,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.006
+    },
+    {
+      "id": "F02",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    },
+    {
+      "id": "F03",
+      "phishing": 8,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.008
+    },
+    {
+      "id": "F04",
+      "phishing": 36,
+      "legit": 4,
+      "precision": 0.9,
+      "coverage": 0.036
+    },
+    {
+      "id": "F05",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    },
+    {
+      "id": "F06",
+      "phishing": 5,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.005
+    },
+    {
+      "id": "F07",
+      "phishing": 84,
+      "legit": 1,
+      "precision": 0.9882,
+      "coverage": 0.084
+    },
+    {
+      "id": "F08",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    },
+    {
+      "id": "F09",
+      "phishing": 162,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.162
+    },
+    {
+      "id": "F10",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    }
+  ],
+  "score_hist": {
+    "legit": [
+      1011,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "phishing": [
+      718,
+      265,
+      15,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "unparseable": 0
+}
