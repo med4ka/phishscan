@@ -115,9 +115,18 @@ func (s *Server) runNames() ([]string, error) {
 	return names, nil
 }
 
+// normalizeConfig fills the fields whose empty value means the engine default.
+func normalizeConfig(cfg engine.Config) engine.Config {
+	if cfg.KeywordScope == "" {
+		cfg.KeywordScope = engine.DefaultKeywordScope
+	}
+	return cfg
+}
+
 // configNameFor finds the config file name whose content equals cfg.
 func (s *Server) configNameFor(cfg engine.Config) string {
-	if base, err := engine.DefaultConfig(); err == nil && reflect.DeepEqual(base, cfg) {
+	cfg = normalizeConfig(cfg)
+	if base, err := engine.DefaultConfig(); err == nil && reflect.DeepEqual(normalizeConfig(base), cfg) {
 		return baselineName
 	}
 	for _, dir := range []string{s.configDir(), s.userConfigDir()} {
@@ -133,7 +142,7 @@ func (s *Server) configNameFor(cfg engine.Config) string {
 			if err != nil {
 				continue
 			}
-			if reflect.DeepEqual(other, cfg) {
+			if reflect.DeepEqual(normalizeConfig(other), cfg) {
 				return strings.TrimSuffix(entry.Name(), ".json")
 			}
 		}

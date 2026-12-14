@@ -43,8 +43,9 @@ Fase aktif: **0 (kunci judul)**
 - [ ] Analisis error (10 FP, 10 FN)
 
 ## Fase 4 — API dan Dashboard
-- [ ] SQLite schema + migrasi
-- [ ] Endpoint scan, riwayat, rules, evaluasi
+- [x] API server Go, state dari file JSON di `data/` (SQLite dibatalkan)
+- [x] Endpoint scan, config (daftar/detail/simpan), eval (runs, detail, errors, live tune)
+- [x] Unit test `httptest` untuk semua endpoint + CORS + batas body
 - [ ] Halaman Scan
 - [ ] Halaman Riwayat
 - [ ] Halaman Evaluasi
@@ -61,6 +62,7 @@ Fase aktif: **0 (kunci judul)**
 - 2026-12-11: pilih topik detektor phishing (bukan TLS/Linux hardening). Modul acuan Modul 4 EH.
 - 2026-12-13: dataset sumber = PhiUSIIL (UCI 967). Kolom `URL`, kolom `label`; `0` = phishing, `1` = sah, diverifikasi dengan membaca 10 URL per kelas.
 - 2026-12-14: `final-v2` diterima (F1 lenient 0.8057 vs tuned-v2 0.8057, FPR 0.0049 vs 0.0049) dan dipakai sebagai config final; keputusan tertulis di `docs/eval-protocol.md` sebelum split test dibaca.
+- 2026-12-15: SQLite dibatalkan; API server membaca dan menulis file JSON di `data/` (`data/configs/` beku, `data/configs/user/` untuk config baru, `data/eval/` read-only).
 
 ## Blocker / Pertanyaan
 - Deadline UAS belum diketahui

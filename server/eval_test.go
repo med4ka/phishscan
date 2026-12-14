@@ -10,17 +10,24 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/med4ka/phishscan/engine"
 	"github.com/med4ka/phishscan/eval"
 )
 
 // writeEvalRun writes one eval report plus its errors and related files.
 func writeEvalRun(t *testing.T, dir, name, split string, errorRows int) {
 	t.Helper()
+	writeEvalRunConfig(t, dir, name, split, errorRows, testConfig(t))
+}
+
+// writeEvalRunConfig writes one eval report using cfg as the recorded config.
+func writeEvalRunConfig(t *testing.T, dir, name, split string, errorRows int, cfg engine.Config) {
+	t.Helper()
 	report := eval.Report{
 		Name:          name,
 		Split:         split,
 		DatasetSHA256: "abc123",
-		Config:        testConfig(t),
+		Config:        cfg,
 		Metrics: eval.Metrics{
 			Strict:  eval.Metric{Confusion: eval.Confusion{TP: 1, FP: 2, TN: 3, FN: 4}, F1: 0.5},
 			Lenient: eval.Metric{Confusion: eval.Confusion{TP: 5, FP: 6, TN: 7, FN: 8}, F1: 0.6},
@@ -52,14 +59,9 @@ func writeEvalRun(t *testing.T, dir, name, split string, errorRows int) {
 	}
 }
 
-// TestEvalRunList checks the run list skips search, ablation, and error files.
-func TestEvalRunList(t *testing.T) {
-	t.Parallel()
-
-	s, dir := newTestServerAt(t, t.TempDir())
-	writeEvalRun(t, dir, "tune-run", "tune", 3)
-	writeEvalRun(t, dir, "test-run", "test", 3)
-
+// fetchRuns decodes the eval run list.
+func fetchRuns(t *testing.T, s *Server) []runSummary {
+	t.Helper()
 	rec := do(t, s, httptest.NewRequest(http.MethodGet, "/api/eval/runs", nil))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
@@ -68,6 +70,18 @@ func TestEvalRunList(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &runs); err != nil {
 		t.Fatalf("Unmarshal() error = %v", err)
 	}
+	return runs
+}
+
+// TestEvalRunList checks the run list skips search, ablation, and error files.
+func TestEvalRunList(t *testing.T) {
+	t.Parallel()
+
+	s, dir := newTestServerAt(t, t.TempDir())
+	writeEvalRun(t, dir, "tune-run", "tune", 3)
+	writeEvalRun(t, dir, "test-run", "test", 3)
+
+	runs := fetchRuns(t, s)
 	if len(runs) != 2 {
 		t.Fatalf("jumlah run = %d, ingin 2: %+v", len(runs), runs)
 	}
@@ -166,5 +180,23 @@ func TestDatasetMeta(t *testing.T) {
 	empty, _ := newTestServerAt(t, t.TempDir())
 	if rec := do(t, empty, httptest.NewRequest(http.MethodGet, "/api/dataset/meta", nil)); rec.Code != http.StatusNotFound {
 		t.Errorf("tanpa meta status = %d, ingin 404", rec.Code)
+	}
+}
+
+// TestEvalRunConfigName checks a report whose config omits keyword_scope still matches its file.
+func TestEvalRunConfigName(t *testing.T) {
+	t.Parallel()
+
+	s, dir := newTestServerAt(t, t.TempDir())
+	cfg := testConfig(t)
+	cfg.KeywordScope = ""
+	writeEvalRunConfig(t, dir, "legacy-run", "test", 0, cfg)
+
+	runs := fetchRuns(t, s)
+	if len(runs) != 1 {
+		t.Fatalf("jumlah run = %d, ingin 1", len(runs))
+	}
+	if runs[0].ConfigName != "final-v2" {
+		t.Errorf("config_name = %q, ingin final-v2", runs[0].ConfigName)
 	}
 }

@@ -8,7 +8,8 @@ Detektor phishing berbasis heuristik URL. Engine murni (tanpa jaringan) di
 ```
 engine/    # parser URL + (nanti) fitur F01-F10 dan scorer
 cmd/cli/   # CLI: phishscan parse <url>
-server/    # HTTP API (belum diisi)
+cmd/server/ # entry point HTTP API
+server/    # HTTP API (state = file JSON di data/, tanpa database)
 web/       # dashboard Next.js (belum diisi)
 data/      # dataset, brands.json, tld_risky.json
 docs/      # plan.md, design.md, rules.md, progress.md
@@ -68,6 +69,55 @@ $ go run ./cmd/cli parse "http://google.com@evil.com"
   "has_at": true
 }
 ```
+
+## Server API
+
+```sh
+go run ./cmd/server --addr 127.0.0.1:8080 --data-dir data --allow-origin http://localhost:3000
+```
+
+Flag: `--addr` (default `127.0.0.1:8080`), `--data-dir` (default `data`),
+`--allow-origin` (default `http://localhost:3000`, satu-satunya origin yang
+mendapat header CORS).
+
+Server tidak pernah melakukan permintaan keluar dan tidak pernah membuka URL
+yang dianalisis; semua state dibaca dari file JSON di `data/` (tanpa database).
+
+Endpoint:
+
+| Method | Path | Keterangan |
+|---|---|---|
+| GET | `/api/health` | `{"status":"ok"}` |
+| POST | `/api/scan` | body `{url, config}` atau `{url, config_inline}`; default `final-v2` |
+| GET | `/api/configs` | daftar config: `name, version, frozen, disabled, threshold_*, keyword_scope` |
+| GET | `/api/configs/{name}` | config penuh + `frozen` |
+| POST | `/api/configs` | body `{name, config}`; disimpan ke `data/configs/user/<name>.json` |
+| GET | `/api/eval/runs` | daftar run evaluasi (metrik strict+lenient + CI) |
+| GET | `/api/eval/runs/{name}` | laporan run penuh |
+| GET | `/api/eval/search/{name}` | `*.search.json` (404 bila tidak ada) |
+| GET | `/api/eval/ablation/{name}` | `*.ablation.json` (404 bila tidak ada) |
+| GET | `/api/eval/runs/{name}/errors` | `errors.csv` split tune, maks 200 baris; split test -> 403 |
+| POST | `/api/eval/tune` | body `{config}` atau `{config_inline}`; hitung metrik split tune tanpa menulis file |
+| GET | `/api/dataset/meta` | isi `data/dataset.meta.json` |
+
+Contoh:
+
+```sh
+curl -s 127.0.0.1:8080/api/health
+curl -s -X POST 127.0.0.1:8080/api/scan \
+  -d '{"url":"http://bca-verifikasi-akun.xyz/login"}'
+curl -s 127.0.0.1:8080/api/configs
+curl -s -X POST 127.0.0.1:8080/api/eval/tune -d '{"config":"final-v2"}'
+```
+
+Semua kesalahan dijawab JSON `{"error":"pesan"}` dengan status yang sesuai
+(400 body/nama/config tidak valid, 403 daftar error split test, 404 tidak ada,
+409 nama config sudah dipakai, 413 body > 8 KiB).
+
+`POST /api/eval/tune` sengaja mengabaikan `"split":"test"` dan selalu memakai
+baris tune (`synthetic=false`). Dataset dibaca sekali saat request pertama, lalu
+dipakai ulang; satu panggilan untuk 4.000 baris makan sekitar 0,2 detik di mesin
+pengembangan.
 
 ## Config
 
