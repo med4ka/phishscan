@@ -1,0 +1,99 @@
+{
+  "result": {
+    "url": "http://tokopedla.com/login",
+    "score": 40,
+    "label": "phishing",
+    "findings": [
+      {
+        "id": "F01",
+        "name": "Host berupa IP address",
+        "triggered": false,
+        "weight": 25,
+        "evidence": ""
+      },
+      {
+        "id": "F02",
+        "name": "Ada simbol @ di URL",
+        "triggered": false,
+        "weight": 20,
+        "evidence": ""
+      },
+      {
+        "id": "F03",
+        "name": "Subdomain berlebihan",
+        "triggered": false,
+        "weight": 15,
+        "evidence": ""
+      },
+      {
+        "id": "F04",
+        "name": "Kata pancingan",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F05",
+        "name": "Typosquatting brand",
+        "triggered": true,
+        "weight": 30,
+        "evidence": "Domain \"tokopedla\" mirip Tokopedia (alias \"tokopedia\") secara homoglyph setelah karakter mirip dinormalkan; domain resmi Tokopedia adalah tokopedia.com."
+      },
+      {
+        "id": "F06",
+        "name": "Brand di domain tidak resmi",
+        "triggered": false,
+        "weight": 30,
+        "evidence": ""
+      },
+      {
+        "id": "F07",
+        "name": "TLD berisiko",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F08",
+        "name": "Tanpa HTTPS",
+        "triggered": true,
+        "weight": 10,
+        "evidence": "URL memakai skema http:// tanpa enkripsi untuk host tokopedla.com; situs resmi umumnya memakai https://."
+      },
+      {
+        "id": "F09",
+        "name": "URL panjang atau host banyak tanda hubung",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F10",
+        "name": "Domain di blacklist",
+        "triggered": false,
+        "weight": 100,
+        "evidence": ""
+      }
+    ],
+    "config_ver": 3
+  },
+  "parsed": {
+    "raw": "http://tokopedla.com/login",
+    "scheme": "http",
+    "scheme_added": false,
+    "host": "tokopedla.com",
+    "host_unicode": "tokopedla.com",
+    "is_ip_host": false,
+    "registered_domain": "tokopedla.com",
+    "tld": "com",
+    "subdomains": [],
+    "path": "/login",
+    "has_at": false
+  },
+  "config": {
+    "name": "final-v2",
+    "version": 3,
+    "threshold_suspicious": 10,
+    "threshold_phishing": 20
+  }
+}

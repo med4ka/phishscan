@@ -1,0 +1,80 @@
+[
+  {
+    "name": "baseline-v1",
+    "version": 1,
+    "frozen": true,
+    "disabled": [],
+    "threshold_suspicious": 30,
+    "threshold_phishing": 60,
+    "keyword_scope": "host_path"
+  },
+  {
+    "name": "base-v2",
+    "version": 2,
+    "frozen": true,
+    "disabled": [],
+    "threshold_suspicious": 30,
+    "threshold_phishing": 60,
+    "keyword_scope": "host"
+  },
+  {
+    "name": "final-v2-nohttps",
+    "version": 3,
+    "frozen": true,
+    "disabled": [
+      "F08"
+    ],
+    "threshold_suspicious": 10,
+    "threshold_phishing": 20,
+    "keyword_scope": "host"
+  },
+  {
+    "name": "final-v2",
+    "version": 3,
+    "frozen": true,
+    "disabled": [],
+    "threshold_suspicious": 10,
+    "threshold_phishing": 20,
+    "keyword_scope": "host"
+  },
+  {
+    "name": "tuned-v1-nohttps",
+    "version": 2,
+    "frozen": true,
+    "disabled": [
+      "F08"
+    ],
+    "threshold_suspicious": 5,
+    "threshold_phishing": 10,
+    "keyword_scope": "host_path"
+  },
+  {
+    "name": "tuned-v1",
+    "version": 2,
+    "frozen": true,
+    "disabled": [],
+    "threshold_suspicious": 5,
+    "threshold_phishing": 10,
+    "keyword_scope": "host_path"
+  },
+  {
+    "name": "tuned-v2-nohttps",
+    "version": 2,
+    "frozen": true,
+    "disabled": [
+      "F08"
+    ],
+    "threshold_suspicious": 5,
+    "threshold_phishing": 10,
+    "keyword_scope": "host"
+  },
+  {
+    "name": "tuned-v2",
+    "version": 2,
+    "frozen": true,
+    "disabled": [],
+    "threshold_suspicious": 5,
+    "threshold_phishing": 10,
+    "keyword_scope": "host"
+  }
+]

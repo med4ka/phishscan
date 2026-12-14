@@ -10,7 +10,7 @@ engine/    # parser URL + (nanti) fitur F01-F10 dan scorer
 cmd/cli/   # CLI: phishscan parse <url>
 cmd/server/ # entry point HTTP API
 server/    # HTTP API (state = file JSON di data/, tanpa database)
-web/       # dashboard Next.js (belum diisi)
+web/       # dashboard Next.js (App Router, TypeScript, Tailwind)
 data/      # dataset, brands.json, tld_risky.json
 docs/      # plan.md, design.md, rules.md, progress.md
 ```
@@ -69,6 +69,29 @@ $ go run ./cmd/cli parse "http://google.com@evil.com"
   "has_at": true
 }
 ```
+
+## Dashboard
+
+Dashboard Next.js ada di `web/` dan memanggil API lewat rewrite `/api/:path*`,
+jadi browser hanya bicara ke origin yang sama (tanpa CORS).
+
+```powershell
+.\scripts\dev.ps1          # build + jalankan API, lalu `npm run dev` di web/
+```
+
+Skrip menjalankan server Go (`--data-dir data`) dan Next.js bersamaan; Ctrl+C
+menghentikan keduanya. Buka http://localhost:3000.
+
+Manual, dua terminal:
+
+```sh
+go run ./cmd/server --addr 127.0.0.1:8080 --data-dir data
+cd web && npm install && npm run dev
+```
+
+`web/next.config.ts` mengarahkan `/api/:path*` ke `API_URL` (default
+`http://127.0.0.1:8080`). Di `web/`: `npm run lint`, `npm run build`,
+`npm test` (vitest).
 
 ## Server API
 

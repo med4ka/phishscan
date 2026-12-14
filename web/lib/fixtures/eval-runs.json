@@ -1,0 +1,1772 @@
+[
+  {
+    "name": "baseline-v1-2k-test",
+    "split": "test",
+    "config_name": "baseline-v1",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 1000,
+      "accuracy": 0.504,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "lenient": {
+      "tp": 17,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 983,
+      "accuracy": 0.5124,
+      "precision": 1,
+      "recall": 0.017,
+      "f1": 0.0334,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 15,
+        "strict": {
+          "tp": 11,
+          "fp": 0,
+          "tn": 0,
+          "fn": 4
+        },
+        "lenient": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 1000
+        },
+        "lenient": {
+          "tp": 17,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 983
+        }
+      }
+    ]
+  },
+  {
+    "name": "baseline-v1-2k-tune",
+    "split": "tune",
+    "config_name": "baseline-v1",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 1000,
+      "accuracy": 0.504,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "lenient": {
+      "tp": 14,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 986,
+      "accuracy": 0.5109,
+      "precision": 1,
+      "recall": 0.014,
+      "f1": 0.0276,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 1,
+          "low": 0.7847,
+          "high": 1
+        },
+        "recall": {
+          "estimate": 0.014,
+          "low": 0.0084,
+          "high": 0.0234
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 0,
+          "fn": 6
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 1000
+        },
+        "lenient": {
+          "tp": 14,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 986
+        }
+      }
+    ]
+  },
+  {
+    "name": "baseline-v1-test",
+    "split": "test",
+    "config_name": "baseline-v1",
+    "dataset_sha256": "c0d5622bf3479e30e322fc89e60cc45c1b6dea94b5f438d6299212be3704d0b1",
+    "unparseable": 0,
+    "strict": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 266,
+      "fn": 250,
+      "accuracy": 0.5155,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "lenient": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 266,
+      "fn": 244,
+      "accuracy": 0.5271,
+      "precision": 1,
+      "recall": 0.024,
+      "f1": 0.0469,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 15,
+        "strict": {
+          "tp": 12,
+          "fp": 0,
+          "tn": 0,
+          "fn": 3
+        },
+        "lenient": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 500,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 250,
+          "fn": 250
+        },
+        "lenient": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 250,
+          "fn": 244
+        }
+      }
+    ]
+  },
+  {
+    "name": "baseline-v1-tune",
+    "split": "tune",
+    "config_name": "baseline-v1",
+    "dataset_sha256": "c0d5622bf3479e30e322fc89e60cc45c1b6dea94b5f438d6299212be3704d0b1",
+    "unparseable": 0,
+    "strict": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 266,
+      "fn": 250,
+      "accuracy": 0.5155,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "lenient": {
+      "tp": 3,
+      "fp": 0,
+      "tn": 266,
+      "fn": 247,
+      "accuracy": 0.5213,
+      "precision": 1,
+      "recall": 0.012,
+      "f1": 0.0237,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 9,
+          "fp": 0,
+          "tn": 0,
+          "fn": 7
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 500,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 250,
+          "fn": 250
+        },
+        "lenient": {
+          "tp": 3,
+          "fp": 0,
+          "tn": 250,
+          "fn": 247
+        }
+      }
+    ]
+  },
+  {
+    "name": "final-test-baseline-v1",
+    "split": "test",
+    "config_name": "baseline-v1",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 1000,
+      "accuracy": 0.504,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "lenient": {
+      "tp": 17,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 983,
+      "accuracy": 0.5124,
+      "precision": 1,
+      "recall": 0.017,
+      "f1": 0.0334,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 1,
+          "low": 0.8157,
+          "high": 1
+        },
+        "recall": {
+          "estimate": 0.017,
+          "low": 0.0106,
+          "high": 0.0271
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 15,
+        "strict": {
+          "tp": 11,
+          "fp": 0,
+          "tn": 0,
+          "fn": 4
+        },
+        "lenient": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 1000
+        },
+        "lenient": {
+          "tp": 17,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 983
+        }
+      }
+    ]
+  },
+  {
+    "name": "final-test-final-v2",
+    "split": "test",
+    "config_name": "final-v2",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 112,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 888,
+      "accuracy": 0.5595,
+      "precision": 1,
+      "recall": 0.112,
+      "f1": 0.2014,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 1,
+          "low": 0.9668,
+          "high": 1
+        },
+        "recall": {
+          "estimate": 0.112,
+          "low": 0.0939,
+          "high": 0.1331
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "lenient": {
+      "tp": 657,
+      "fp": 8,
+      "tn": 1008,
+      "fn": 343,
+      "accuracy": 0.8259,
+      "precision": 0.988,
+      "recall": 0.657,
+      "f1": 0.7892,
+      "fpr": 0.0079,
+      "ci": {
+        "precision": {
+          "estimate": 0.988,
+          "low": 0.9764,
+          "high": 0.9939
+        },
+        "recall": {
+          "estimate": 0.657,
+          "low": 0.627,
+          "high": 0.6858
+        },
+        "fpr": {
+          "estimate": 0.0079,
+          "low": 0.004,
+          "high": 0.0155
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 15,
+        "strict": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 112,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 888
+        },
+        "lenient": {
+          "tp": 657,
+          "fp": 5,
+          "tn": 995,
+          "fn": 343
+        }
+      }
+    ]
+  },
+  {
+    "name": "final-test-final-v2-nohttps",
+    "split": "test",
+    "config_name": "final-v2-nohttps",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 24,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 976,
+      "accuracy": 0.5159,
+      "precision": 1,
+      "recall": 0.024,
+      "f1": 0.0469,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 1,
+          "low": 0.862,
+          "high": 1
+        },
+        "recall": {
+          "estimate": 0.024,
+          "low": 0.0162,
+          "high": 0.0355
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "lenient": {
+      "tp": 254,
+      "fp": 8,
+      "tn": 1008,
+      "fn": 746,
+      "accuracy": 0.626,
+      "precision": 0.9695,
+      "recall": 0.254,
+      "f1": 0.4025,
+      "fpr": 0.0079,
+      "ci": {
+        "precision": {
+          "estimate": 0.9695,
+          "low": 0.9409,
+          "high": 0.9844
+        },
+        "recall": {
+          "estimate": 0.254,
+          "low": 0.228,
+          "high": 0.2819
+        },
+        "fpr": {
+          "estimate": 0.0079,
+          "low": 0.004,
+          "high": 0.0155
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 15,
+        "strict": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 24,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 976
+        },
+        "lenient": {
+          "tp": 254,
+          "fp": 5,
+          "tn": 995,
+          "fn": 746
+        }
+      }
+    ]
+  },
+  {
+    "name": "final-test-tuned-v1",
+    "split": "test",
+    "config_name": "tuned-v1",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 663,
+      "fp": 20,
+      "tn": 996,
+      "fn": 337,
+      "accuracy": 0.8229,
+      "precision": 0.9707,
+      "recall": 0.663,
+      "f1": 0.7879,
+      "fpr": 0.0197,
+      "ci": {
+        "precision": {
+          "estimate": 0.9707,
+          "low": 0.9552,
+          "high": 0.981
+        },
+        "recall": {
+          "estimate": 0.663,
+          "low": 0.6331,
+          "high": 0.6916
+        },
+        "fpr": {
+          "estimate": 0.0197,
+          "low": 0.0128,
+          "high": 0.0302
+        }
+      }
+    },
+    "lenient": {
+      "tp": 663,
+      "fp": 20,
+      "tn": 996,
+      "fn": 337,
+      "accuracy": 0.8229,
+      "precision": 0.9707,
+      "recall": 0.663,
+      "f1": 0.7879,
+      "fpr": 0.0197,
+      "ci": {
+        "precision": {
+          "estimate": 0.9707,
+          "low": 0.9552,
+          "high": 0.981
+        },
+        "recall": {
+          "estimate": 0.663,
+          "low": 0.6331,
+          "high": 0.6916
+        },
+        "fpr": {
+          "estimate": 0.0197,
+          "low": 0.0128,
+          "high": 0.0302
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 15,
+          "tn": 1,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 15,
+          "tn": 1,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 15,
+        "strict": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 15,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 663,
+          "fp": 5,
+          "tn": 995,
+          "fn": 337
+        },
+        "lenient": {
+          "tp": 663,
+          "fp": 5,
+          "tn": 995,
+          "fn": 337
+        }
+      }
+    ]
+  },
+  {
+    "name": "final-v2",
+    "split": "tune",
+    "config_name": "final-v2",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 125,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 875,
+      "accuracy": 0.566,
+      "precision": 1,
+      "recall": 0.125,
+      "f1": 0.2222,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 1,
+          "low": 0.9702,
+          "high": 1
+        },
+        "recall": {
+          "estimate": 0.125,
+          "low": 0.1059,
+          "high": 0.1469
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "lenient": {
+      "tp": 678,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 322,
+      "accuracy": 0.8378,
+      "precision": 0.9927,
+      "recall": 0.678,
+      "f1": 0.8057,
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9927,
+          "low": 0.983,
+          "high": 0.9969
+        },
+        "recall": {
+          "estimate": 0.678,
+          "low": 0.6484,
+          "high": 0.7062
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 125,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 875
+        },
+        "lenient": {
+          "tp": 678,
+          "fp": 2,
+          "tn": 998,
+          "fn": 322
+        }
+      }
+    ]
+  },
+  {
+    "name": "final-v2-nohttps",
+    "split": "tune",
+    "config_name": "final-v2-nohttps",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 23,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 977,
+      "accuracy": 0.5154,
+      "precision": 1,
+      "recall": 0.023,
+      "f1": 0.045,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 1,
+          "low": 0.8569,
+          "high": 1
+        },
+        "recall": {
+          "estimate": 0.023,
+          "low": 0.0154,
+          "high": 0.0343
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0.0038
+        }
+      }
+    },
+    "lenient": {
+      "tp": 282,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 718,
+      "accuracy": 0.6414,
+      "precision": 0.9826,
+      "recall": 0.282,
+      "f1": 0.4382,
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9826,
+          "low": 0.9599,
+          "high": 0.9925
+        },
+        "recall": {
+          "estimate": 0.282,
+          "low": 0.255,
+          "high": 0.3107
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 23,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 977
+        },
+        "lenient": {
+          "tp": 282,
+          "fp": 2,
+          "tn": 998,
+          "fn": 718
+        }
+      }
+    ]
+  },
+  {
+    "name": "repro-baseline-v1",
+    "split": "tune",
+    "config_name": "baseline-v1",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 1000,
+      "accuracy": 0.504,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "lenient": {
+      "tp": 14,
+      "fp": 0,
+      "tn": 1016,
+      "fn": 986,
+      "accuracy": 0.5109,
+      "precision": 1,
+      "recall": 0.014,
+      "f1": 0.0276,
+      "fpr": 0,
+      "ci": {
+        "precision": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "recall": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        },
+        "fpr": {
+          "estimate": 0,
+          "low": 0,
+          "high": 0
+        }
+      }
+    },
+    "has_search": false,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 16,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 0,
+          "fn": 6
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 1000
+        },
+        "lenient": {
+          "tp": 14,
+          "fp": 0,
+          "tn": 1000,
+          "fn": 986
+        }
+      }
+    ]
+  },
+  {
+    "name": "tuned-v1",
+    "split": "tune",
+    "config_name": "tuned-v1",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 687,
+      "fp": 18,
+      "tn": 998,
+      "fn": 313,
+      "accuracy": 0.8358,
+      "precision": 0.9745,
+      "recall": 0.687,
+      "f1": 0.8059,
+      "fpr": 0.0177,
+      "ci": {
+        "precision": {
+          "estimate": 0.9745,
+          "low": 0.96,
+          "high": 0.9838
+        },
+        "recall": {
+          "estimate": 0.687,
+          "low": 0.6576,
+          "high": 0.715
+        },
+        "fpr": {
+          "estimate": 0.0177,
+          "low": 0.0112,
+          "high": 0.0278
+        }
+      }
+    },
+    "lenient": {
+      "tp": 687,
+      "fp": 18,
+      "tn": 998,
+      "fn": 313,
+      "accuracy": 0.8358,
+      "precision": 0.9745,
+      "recall": 0.687,
+      "f1": 0.8059,
+      "fpr": 0.0177,
+      "ci": {
+        "precision": {
+          "estimate": 0.9745,
+          "low": 0.96,
+          "high": 0.9838
+        },
+        "recall": {
+          "estimate": 0.687,
+          "low": 0.6576,
+          "high": 0.715
+        },
+        "fpr": {
+          "estimate": 0.0177,
+          "low": 0.0112,
+          "high": 0.0278
+        }
+      }
+    },
+    "has_search": true,
+    "has_ablation": true,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 687,
+          "fp": 2,
+          "tn": 998,
+          "fn": 313
+        },
+        "lenient": {
+          "tp": 687,
+          "fp": 2,
+          "tn": 998,
+          "fn": 313
+        }
+      }
+    ]
+  },
+  {
+    "name": "tuned-v1-nohttps",
+    "split": "tune",
+    "config_name": "tuned-v1-nohttps",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 294,
+      "fp": 18,
+      "tn": 998,
+      "fn": 706,
+      "accuracy": 0.6409,
+      "precision": 0.9423,
+      "recall": 0.294,
+      "f1": 0.4482,
+      "fpr": 0.0177,
+      "ci": {
+        "precision": {
+          "estimate": 0.9423,
+          "low": 0.9107,
+          "high": 0.9632
+        },
+        "recall": {
+          "estimate": 0.294,
+          "low": 0.2666,
+          "high": 0.323
+        },
+        "fpr": {
+          "estimate": 0.0177,
+          "low": 0.0112,
+          "high": 0.0278
+        }
+      }
+    },
+    "lenient": {
+      "tp": 294,
+      "fp": 18,
+      "tn": 998,
+      "fn": 706,
+      "accuracy": 0.6409,
+      "precision": 0.9423,
+      "recall": 0.294,
+      "f1": 0.4482,
+      "fpr": 0.0177,
+      "ci": {
+        "precision": {
+          "estimate": 0.9423,
+          "low": 0.9107,
+          "high": 0.9632
+        },
+        "recall": {
+          "estimate": 0.294,
+          "low": 0.2666,
+          "high": 0.323
+        },
+        "fpr": {
+          "estimate": 0.0177,
+          "low": 0.0112,
+          "high": 0.0278
+        }
+      }
+    },
+    "has_search": true,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 16,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 294,
+          "fp": 2,
+          "tn": 998,
+          "fn": 706
+        },
+        "lenient": {
+          "tp": 294,
+          "fp": 2,
+          "tn": 998,
+          "fn": 706
+        }
+      }
+    ]
+  },
+  {
+    "name": "tuned-v2",
+    "split": "tune",
+    "config_name": "tuned-v2",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 678,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 322,
+      "accuracy": 0.8378,
+      "precision": 0.9927,
+      "recall": 0.678,
+      "f1": 0.8057,
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9927,
+          "low": 0.983,
+          "high": 0.9969
+        },
+        "recall": {
+          "estimate": 0.678,
+          "low": 0.6484,
+          "high": 0.7062
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
+    },
+    "lenient": {
+      "tp": 678,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 322,
+      "accuracy": 0.8378,
+      "precision": 0.9927,
+      "recall": 0.678,
+      "f1": 0.8057,
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9927,
+          "low": 0.983,
+          "high": 0.9969
+        },
+        "recall": {
+          "estimate": 0.678,
+          "low": 0.6484,
+          "high": 0.7062
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
+    },
+    "has_search": true,
+    "has_ablation": true,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 678,
+          "fp": 2,
+          "tn": 998,
+          "fn": 322
+        },
+        "lenient": {
+          "tp": 678,
+          "fp": 2,
+          "tn": 998,
+          "fn": 322
+        }
+      }
+    ]
+  },
+  {
+    "name": "tuned-v2-nohttps",
+    "split": "tune",
+    "config_name": "tuned-v2-nohttps",
+    "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+    "unparseable": 0,
+    "strict": {
+      "tp": 282,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 718,
+      "accuracy": 0.6414,
+      "precision": 0.9826,
+      "recall": 0.282,
+      "f1": 0.4382,
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9826,
+          "low": 0.9599,
+          "high": 0.9925
+        },
+        "recall": {
+          "estimate": 0.282,
+          "low": 0.255,
+          "high": 0.3107
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
+    },
+    "lenient": {
+      "tp": 282,
+      "fp": 5,
+      "tn": 1011,
+      "fn": 718,
+      "accuracy": 0.6414,
+      "precision": 0.9826,
+      "recall": 0.282,
+      "f1": 0.4382,
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9826,
+          "low": 0.9599,
+          "high": 0.9925
+        },
+        "recall": {
+          "estimate": 0.282,
+          "low": 0.255,
+          "high": 0.3107
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
+    },
+    "has_search": true,
+    "has_ablation": false,
+    "by_slice": [
+      {
+        "source": "manual",
+        "synthetic": false,
+        "rows": 16,
+        "strict": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 0,
+          "fp": 3,
+          "tn": 13,
+          "fn": 0
+        }
+      },
+      {
+        "source": "manual-synthetic",
+        "synthetic": true,
+        "rows": 16,
+        "strict": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        },
+        "lenient": {
+          "tp": 16,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0
+        }
+      },
+      {
+        "source": "src",
+        "synthetic": false,
+        "rows": 2000,
+        "strict": {
+          "tp": 282,
+          "fp": 2,
+          "tn": 998,
+          "fn": 718
+        },
+        "lenient": {
+          "tp": 282,
+          "fp": 2,
+          "tn": 998,
+          "fn": 718
+        }
+      }
+    ]
+  }
+]

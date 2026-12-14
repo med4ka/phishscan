@@ -1,0 +1,643 @@
+{
+  "config": {
+    "blacklist": [],
+    "brands": [
+      {
+        "aliases": [
+          "bca",
+          "klikbca"
+        ],
+        "category": "bank",
+        "name": "BCA",
+        "official_domains": [
+          "bca.co.id",
+          "klikbca.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "mandiri",
+          "livin"
+        ],
+        "category": "bank",
+        "name": "Mandiri",
+        "official_domains": [
+          "bankmandiri.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "bri",
+          "brimo"
+        ],
+        "category": "bank",
+        "name": "BRI",
+        "official_domains": [
+          "bri.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "bni"
+        ],
+        "category": "bank",
+        "name": "BNI",
+        "official_domains": [
+          "bni.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "bsi"
+        ],
+        "category": "bank",
+        "name": "BSI",
+        "official_domains": [
+          "bankbsi.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "cimbniaga"
+        ],
+        "category": "bank",
+        "name": "CIMB Niaga",
+        "official_domains": [
+          "cimbniaga.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "permatabank"
+        ],
+        "category": "bank",
+        "name": "Permata",
+        "official_domains": [
+          "permatabank.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "danamon"
+        ],
+        "category": "bank",
+        "name": "Danamon",
+        "official_domains": [
+          "danamon.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "btn"
+        ],
+        "category": "bank",
+        "name": "BTN",
+        "official_domains": [
+          "btn.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "jenius"
+        ],
+        "category": "bank",
+        "name": "Jenius",
+        "official_domains": [
+          "jenius.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "gopay"
+        ],
+        "category": "ewallet",
+        "name": "GoPay",
+        "official_domains": [
+          "gopay.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "ovo"
+        ],
+        "category": "ewallet",
+        "name": "OVO",
+        "official_domains": [
+          "ovo.id"
+        ],
+        "strict": true
+      },
+      {
+        "aliases": [
+          "dana"
+        ],
+        "category": "ewallet",
+        "name": "DANA",
+        "official_domains": [
+          "dana.id"
+        ],
+        "strict": true
+      },
+      {
+        "aliases": [
+          "linkaja"
+        ],
+        "category": "ewallet",
+        "name": "LinkAja",
+        "official_domains": [
+          "linkaja.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "tokopedia"
+        ],
+        "category": "ecommerce",
+        "name": "Tokopedia",
+        "official_domains": [
+          "tokopedia.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "shopee",
+          "shopeepay"
+        ],
+        "category": "ecommerce",
+        "name": "Shopee",
+        "official_domains": [
+          "shopee.co.id",
+          "shopee.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "lazada"
+        ],
+        "category": "ecommerce",
+        "name": "Lazada",
+        "official_domains": [
+          "lazada.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "bukalapak"
+        ],
+        "category": "ecommerce",
+        "name": "Bukalapak",
+        "official_domains": [
+          "bukalapak.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "blibli"
+        ],
+        "category": "ecommerce",
+        "name": "Blibli",
+        "official_domains": [
+          "blibli.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "traveloka"
+        ],
+        "category": "ecommerce",
+        "name": "Traveloka",
+        "official_domains": [
+          "traveloka.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "tiket"
+        ],
+        "category": "ecommerce",
+        "name": "Tiket",
+        "official_domains": [
+          "tiket.com"
+        ],
+        "strict": true
+      },
+      {
+        "aliases": [
+          "pajak"
+        ],
+        "category": "layanan publik",
+        "name": "Pajak",
+        "official_domains": [
+          "pajak.go.id"
+        ],
+        "strict": true
+      },
+      {
+        "aliases": [
+          "bpjs"
+        ],
+        "category": "layanan publik",
+        "name": "BPJS Kesehatan",
+        "official_domains": [
+          "bpjs-kesehatan.go.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "bpjsketenagakerjaan"
+        ],
+        "category": "layanan publik",
+        "name": "BPJS Ketenagakerjaan",
+        "official_domains": [
+          "bpjsketenagakerjaan.go.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "pln"
+        ],
+        "category": "layanan publik",
+        "name": "PLN",
+        "official_domains": [
+          "pln.co.id"
+        ],
+        "strict": true
+      },
+      {
+        "aliases": [
+          "telkomsel"
+        ],
+        "category": "layanan publik",
+        "name": "Telkomsel",
+        "official_domains": [
+          "telkomsel.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "indihome"
+        ],
+        "category": "layanan publik",
+        "name": "IndiHome",
+        "official_domains": [
+          "indihome.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "uinjkt"
+        ],
+        "category": "kampus",
+        "name": "UIN Jakarta",
+        "official_domains": [
+          "uinjkt.ac.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "google"
+        ],
+        "category": "global",
+        "name": "Google",
+        "official_domains": [
+          "google.com",
+          "google.co.id"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "microsoft"
+        ],
+        "category": "global",
+        "name": "Microsoft",
+        "official_domains": [
+          "microsoft.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "apple"
+        ],
+        "category": "global",
+        "name": "Apple",
+        "official_domains": [
+          "apple.com"
+        ],
+        "strict": true
+      },
+      {
+        "aliases": [
+          "paypal"
+        ],
+        "category": "global",
+        "name": "PayPal",
+        "official_domains": [
+          "paypal.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "facebook"
+        ],
+        "category": "global",
+        "name": "Facebook",
+        "official_domains": [
+          "facebook.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "instagram"
+        ],
+        "category": "global",
+        "name": "Instagram",
+        "official_domains": [
+          "instagram.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "whatsapp"
+        ],
+        "category": "global",
+        "name": "WhatsApp",
+        "official_domains": [
+          "whatsapp.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "netflix"
+        ],
+        "category": "global",
+        "name": "Netflix",
+        "official_domains": [
+          "netflix.com"
+        ],
+        "strict": false
+      },
+      {
+        "aliases": [
+          "tiktok"
+        ],
+        "category": "global",
+        "name": "TikTok",
+        "official_domains": [
+          "tiktok.com"
+        ],
+        "strict": false
+      }
+    ],
+    "disabled": [],
+    "max_host_hyphens": 3,
+    "max_subdomains": 3,
+    "max_url_length": 75,
+    "phishing_keywords": [
+      "login",
+      "signin",
+      "verify",
+      "verifikasi",
+      "secure",
+      "update",
+      "account",
+      "akun",
+      "password",
+      "konfirmasi",
+      "bank",
+      "hadiah",
+      "promo",
+      "claim"
+    ],
+    "risky_tlds": [
+      "xyz",
+      "top",
+      "icu",
+      "tk",
+      "ml",
+      "ga",
+      "cf",
+      "gq",
+      "click",
+      "buzz",
+      "cyou",
+      "rest",
+      "monster",
+      "cam",
+      "loan",
+      "work",
+      "zip"
+    ],
+    "threshold_phishing": 10,
+    "threshold_suspicious": 5,
+    "version": 2,
+    "weights": {
+      "F01": 0,
+      "F02": 0,
+      "F03": 10,
+      "F04": 10,
+      "F05": 0,
+      "F06": 10,
+      "F07": 10,
+      "F08": 10,
+      "F09": 10,
+      "F10": 100
+    }
+  },
+  "dataset_sha256": "a924c34e78d8811883b4ad4324ae9d0d7868f5c51a1bce645862bd4f6a331e87",
+  "full": {
+    "accuracy": 0.8358,
+    "f1": 0.8059,
+    "fn": 313,
+    "fp": 18,
+    "fpr": 0.0177,
+    "precision": 0.9745,
+    "recall": 0.687,
+    "tn": 998,
+    "tp": 687
+  },
+  "name": "tuned-v1",
+  "rows": [
+    {
+      "delta_f1": 0,
+      "delta_fpr": 0,
+      "delta_recall": 0,
+      "id": "F01",
+      "metrics": {
+        "accuracy": 0.8358,
+        "f1": 0.8059,
+        "fn": 313,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9745,
+        "recall": 0.687,
+        "tn": 998,
+        "tp": 687
+      }
+    },
+    {
+      "delta_f1": 0,
+      "delta_fpr": 0,
+      "delta_recall": 0,
+      "id": "F02",
+      "metrics": {
+        "accuracy": 0.8358,
+        "f1": 0.8059,
+        "fn": 313,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9745,
+        "recall": 0.687,
+        "tn": 998,
+        "tp": 687
+      }
+    },
+    {
+      "delta_f1": -0.0035,
+      "delta_fpr": 0,
+      "delta_recall": -0.005,
+      "id": "F03",
+      "metrics": {
+        "accuracy": 0.8333,
+        "f1": 0.8024,
+        "fn": 318,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9743,
+        "recall": 0.682,
+        "tn": 998,
+        "tp": 682
+      }
+    },
+    {
+      "delta_f1": -0.0097,
+      "delta_fpr": -0.0167,
+      "delta_recall": -0.025,
+      "id": "F04",
+      "metrics": {
+        "accuracy": 0.8318,
+        "f1": 0.7962,
+        "fn": 338,
+        "fp": 1,
+        "fpr": 0.001,
+        "precision": 0.9985,
+        "recall": 0.662,
+        "tn": 1015,
+        "tp": 662
+      }
+    },
+    {
+      "delta_f1": 0,
+      "delta_fpr": 0,
+      "delta_recall": 0,
+      "id": "F05",
+      "metrics": {
+        "accuracy": 0.8358,
+        "f1": 0.8059,
+        "fn": 313,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9745,
+        "recall": 0.687,
+        "tn": 998,
+        "tp": 687
+      }
+    },
+    {
+      "delta_f1": -0.0014,
+      "delta_fpr": 0,
+      "delta_recall": -0.002,
+      "id": "F06",
+      "metrics": {
+        "accuracy": 0.8348,
+        "f1": 0.8045,
+        "fn": 315,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9744,
+        "recall": 0.685,
+        "tn": 998,
+        "tp": 685
+      }
+    },
+    {
+      "delta_f1": -0.0109,
+      "delta_fpr": -0.001,
+      "delta_recall": -0.016,
+      "id": "F07",
+      "metrics": {
+        "accuracy": 0.8284,
+        "f1": 0.795,
+        "fn": 329,
+        "fp": 17,
+        "fpr": 0.0167,
+        "precision": 0.9753,
+        "recall": 0.671,
+        "tn": 999,
+        "tp": 671
+      }
+    },
+    {
+      "delta_f1": -0.3589,
+      "delta_fpr": 0,
+      "delta_recall": -0.394,
+      "id": "F08",
+      "metrics": {
+        "accuracy": 0.6404,
+        "f1": 0.447,
+        "fn": 707,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9421,
+        "recall": 0.293,
+        "tn": 998,
+        "tp": 293
+      }
+    },
+    {
+      "delta_f1": -0.0808,
+      "delta_fpr": 0,
+      "delta_recall": -0.108,
+      "id": "F09",
+      "metrics": {
+        "accuracy": 0.7822,
+        "f1": 0.7251,
+        "fn": 421,
+        "fp": 18,
+        "fpr": 0.0177,
+        "precision": 0.9698,
+        "recall": 0.579,
+        "tn": 998,
+        "tp": 579
+      }
+    }
+  ]
+}

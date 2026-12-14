@@ -1,0 +1,99 @@
+{
+  "result": {
+    "url": "http://bca-verifikasi-akun.xyz/login",
+    "score": 60,
+    "label": "phishing",
+    "findings": [
+      {
+        "id": "F01",
+        "name": "Host berupa IP address",
+        "triggered": false,
+        "weight": 25,
+        "evidence": ""
+      },
+      {
+        "id": "F02",
+        "name": "Ada simbol @ di URL",
+        "triggered": false,
+        "weight": 20,
+        "evidence": ""
+      },
+      {
+        "id": "F03",
+        "name": "Subdomain berlebihan",
+        "triggered": false,
+        "weight": 15,
+        "evidence": ""
+      },
+      {
+        "id": "F04",
+        "name": "Kata pancingan",
+        "triggered": true,
+        "weight": 10,
+        "evidence": "URL memuat kata pancingan di host (akun, verifikasi); kata seperti ini dipakai untuk menekan korban agar segera bertindak."
+      },
+      {
+        "id": "F05",
+        "name": "Typosquatting brand",
+        "triggered": false,
+        "weight": 30,
+        "evidence": ""
+      },
+      {
+        "id": "F06",
+        "name": "Brand di domain tidak resmi",
+        "triggered": true,
+        "weight": 30,
+        "evidence": "Domain terdaftar \"bca-verifikasi-akun.xyz\" memakai nama brand BCA di domain padahal itu bukan domain resminya; domain resmi BCA adalah bca.co.id / klikbca.com."
+      },
+      {
+        "id": "F07",
+        "name": "TLD berisiko",
+        "triggered": true,
+        "weight": 10,
+        "evidence": "Domain memakai TLD .xyz yang sering dipakai kampanye phishing karena murah dan mudah didaftarkan."
+      },
+      {
+        "id": "F08",
+        "name": "Tanpa HTTPS",
+        "triggered": true,
+        "weight": 10,
+        "evidence": "URL memakai skema http:// tanpa enkripsi untuk host bca-verifikasi-akun.xyz; situs resmi umumnya memakai https://."
+      },
+      {
+        "id": "F09",
+        "name": "URL panjang atau host banyak tanda hubung",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F10",
+        "name": "Domain di blacklist",
+        "triggered": false,
+        "weight": 100,
+        "evidence": ""
+      }
+    ],
+    "config_ver": 3
+  },
+  "parsed": {
+    "raw": "http://bca-verifikasi-akun.xyz/login",
+    "scheme": "http",
+    "scheme_added": false,
+    "host": "bca-verifikasi-akun.xyz",
+    "host_unicode": "bca-verifikasi-akun.xyz",
+    "is_ip_host": false,
+    "registered_domain": "bca-verifikasi-akun.xyz",
+    "tld": "xyz",
+    "subdomains": [],
+    "path": "/login",
+    "has_at": false
+  },
+  "config": {
+    "name": "final-v2",
+    "version": 3,
+    "threshold_suspicious": 10,
+    "threshold_phishing": 20
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "result": {
+    "url": "http://192.168.1.5/login",
+    "score": 35,
+    "label": "phishing",
+    "findings": [
+      {
+        "id": "F01",
+        "name": "Host berupa IP address",
+        "triggered": true,
+        "weight": 25,
+        "evidence": "Host 192.168.1.5 adalah alamat IP literal, bukan nama domain."
+      },
+      {
+        "id": "F02",
+        "name": "Ada simbol @ di URL",
+        "triggered": false,
+        "weight": 20,
+        "evidence": ""
+      },
+      {
+        "id": "F03",
+        "name": "Subdomain berlebihan",
+        "triggered": false,
+        "weight": 15,
+        "evidence": ""
+      },
+      {
+        "id": "F04",
+        "name": "Kata pancingan",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F05",
+        "name": "Typosquatting brand",
+        "triggered": false,
+        "weight": 30,
+        "evidence": ""
+      },
+      {
+        "id": "F06",
+        "name": "Brand di domain tidak resmi",
+        "triggered": false,
+        "weight": 30,
+        "evidence": ""
+      },
+      {
+        "id": "F07",
+        "name": "TLD berisiko",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F08",
+        "name": "Tanpa HTTPS",
+        "triggered": true,
+        "weight": 10,
+        "evidence": "URL memakai skema http:// tanpa enkripsi untuk host 192.168.1.5; situs resmi umumnya memakai https://."
+      },
+      {
+        "id": "F09",
+        "name": "URL panjang atau host banyak tanda hubung",
+        "triggered": false,
+        "weight": 10,
+        "evidence": ""
+      },
+      {
+        "id": "F10",
+        "name": "Domain di blacklist",
+        "triggered": false,
+        "weight": 100,
+        "evidence": ""
+      }
+    ],
+    "config_ver": 3
+  },
+  "parsed": {
+    "raw": "http://192.168.1.5/login",
+    "scheme": "http",
+    "scheme_added": false,
+    "host": "192.168.1.5",
+    "host_unicode": "192.168.1.5",
+    "is_ip_host": true,
+    "registered_domain": "192.168.1.5",
+    "tld": "",
+    "subdomains": [],
+    "path": "/login",
+    "has_at": false
+  },
+  "config": {
+    "name": "final-v2",
+    "version": 3,
+    "threshold_suspicious": 10,
+    "threshold_phishing": 20
+  }
+}

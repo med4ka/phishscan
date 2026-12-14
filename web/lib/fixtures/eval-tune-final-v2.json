@@ -1,0 +1,166 @@
+{
+  "split": "tune",
+  "config": {
+    "name": "final-v2",
+    "version": 3,
+    "threshold_suspicious": 10,
+    "threshold_phishing": 20
+  },
+  "rows": 2032,
+  "dataset_rows": 4063,
+  "elapsed_ms": 103,
+  "strict": {
+    "tp": 125,
+    "fp": 0,
+    "tn": 1016,
+    "fn": 875,
+    "accuracy": 0.566,
+    "precision": 1,
+    "recall": 0.125,
+    "f1": 0.2222,
+    "fpr": 0,
+    "ci": {
+      "precision": {
+        "estimate": 1,
+        "low": 0.9702,
+        "high": 1
+      },
+      "recall": {
+        "estimate": 0.125,
+        "low": 0.1059,
+        "high": 0.1469
+      },
+      "fpr": {
+        "estimate": 0,
+        "low": 0,
+        "high": 0.0038
+      }
+    }
+  },
+  "lenient": {
+    "tp": 678,
+    "fp": 5,
+    "tn": 1011,
+    "fn": 322,
+    "accuracy": 0.8378,
+    "precision": 0.9927,
+    "recall": 0.678,
+    "f1": 0.8057,
+    "fpr": 0.0049,
+    "ci": {
+      "precision": {
+        "estimate": 0.9927,
+        "low": 0.983,
+        "high": 0.9969
+      },
+      "recall": {
+        "estimate": 0.678,
+        "low": 0.6484,
+        "high": 0.7062
+      },
+      "fpr": {
+        "estimate": 0.0049,
+        "low": 0.0021,
+        "high": 0.0115
+      }
+    }
+  },
+  "by_feature": [
+    {
+      "id": "F01",
+      "phishing": 6,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.006
+    },
+    {
+      "id": "F02",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    },
+    {
+      "id": "F03",
+      "phishing": 8,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.008
+    },
+    {
+      "id": "F04",
+      "phishing": 36,
+      "legit": 4,
+      "precision": 0.9,
+      "coverage": 0.036
+    },
+    {
+      "id": "F05",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    },
+    {
+      "id": "F06",
+      "phishing": 5,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.005
+    },
+    {
+      "id": "F07",
+      "phishing": 84,
+      "legit": 1,
+      "precision": 0.9882,
+      "coverage": 0.084
+    },
+    {
+      "id": "F08",
+      "phishing": 511,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.511
+    },
+    {
+      "id": "F09",
+      "phishing": 162,
+      "legit": 0,
+      "precision": 1,
+      "coverage": 0.162
+    },
+    {
+      "id": "F10",
+      "phishing": 0,
+      "legit": 0,
+      "precision": 0,
+      "coverage": 0
+    }
+  ],
+  "score_hist": {
+    "legit": [
+      1011,
+      5,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "phishing": [
+      322,
+      553,
+      110,
+      5,
+      10,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}
