@@ -1,0 +1,7 @@
+url,label,source,synthetic,split
+http://bca-verifikasi-akun.xyz/login,phishing,src,false,tune
+http://paypa1-secure.top/signin,phishing,src,false,tune
+https://www.example.com/,legit,src,false,tune
+http://example.com/,legit,src,false,tune
+http://bca-verifikasi-akun.xyz/login,phishing,manual-synthetic,true,tune
+http://paypa1-secure.top/signin,phishing,src,false,test

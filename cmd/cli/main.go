@@ -30,6 +30,8 @@ Pemakaian:
                               hitung metrik, tulis data/eval/<nama>.json
   phishscan tune --dataset <csv> --name <nama> [opsi]
                               cari bobot dan threshold di split tune
+  phishscan ablate --dataset <csv> --split tune --config <path> --name <nama>
+                              matikan tiap fitur dan ukur selisih metrik
 
 Opsi scan:
   --config path      file config JSON (default: config bawaan)
@@ -72,6 +74,8 @@ func run(args []string) error {
 		return evalCommand(args[1:])
 	case "tune":
 		return tuneCommand(args[1:])
+	case "ablate":
+		return ablateCommand(args[1:])
 	case "dataset":
 		return datasetCommand(args[1:])
 	case "help", "-h", "--help":
