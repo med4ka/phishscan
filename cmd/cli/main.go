@@ -28,6 +28,8 @@ Pemakaian:
                               bangun data/dataset.csv + data/dataset.meta.json
   phishscan eval --dataset <csv> --split tune|test|all --name <nama> [opsi]
                               hitung metrik, tulis data/eval/<nama>.json
+  phishscan tune --dataset <csv> --name <nama> [opsi]
+                              cari bobot dan threshold di split tune
 
 Opsi scan:
   --config path      file config JSON (default: config bawaan)
@@ -68,6 +70,8 @@ func run(args []string) error {
 		return features(args[1])
 	case "eval":
 		return evalCommand(args[1:])
+	case "tune":
+		return tuneCommand(args[1:])
 	case "dataset":
 		return datasetCommand(args[1:])
 	case "help", "-h", "--help":
