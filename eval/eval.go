@@ -38,14 +38,15 @@ type Confusion struct {
 	FN int `json:"fn"`
 }
 
-// Metric is one confusion table with its derived scores.
+// Metric is one confusion table with its derived scores and Wilson intervals.
 type Metric struct {
 	Confusion
-	Accuracy  float64 `json:"accuracy"`
-	Precision float64 `json:"precision"`
-	Recall    float64 `json:"recall"`
-	F1        float64 `json:"f1"`
-	FPR       float64 `json:"fpr"`
+	Accuracy  float64   `json:"accuracy"`
+	Precision float64   `json:"precision"`
+	Recall    float64   `json:"recall"`
+	F1        float64   `json:"f1"`
+	FPR       float64   `json:"fpr"`
+	CI        Intervals `json:"ci"`
 }
 
 // Metrics groups the two decision thresholds reported together.
@@ -299,6 +300,11 @@ func (m *Metric) fill() {
 	if m.Precision+m.Recall > 0 {
 		m.F1 = round(2 * m.Precision * m.Recall / (m.Precision + m.Recall))
 	}
+	m.CI = Intervals{
+		Precision: wilsonInterval(m.TP, m.TP+m.FP),
+		Recall:    wilsonInterval(m.TP, m.TP+m.FN),
+		FPR:       wilsonInterval(m.FP, m.FP+m.TN),
+	}
 }
 
 // ratio divides and rounds, returning 0 on an empty denominator.
@@ -410,13 +416,25 @@ func printSummary(w io.Writer, report Report) {
 	fmt.Fprintf(w, "unparseable: %d baris (dikeluarkan dari metrik)\n", report.Unparseable)
 
 	fmt.Fprintln(w, "\nmetrik utama (positif=phishing):")
-	fmt.Fprintln(w, "  mode     TP   FP   TN   FN   acc     prec    recall  f1      fpr")
-	for _, row := range []struct {
+	rows := []struct {
 		name string
 		m    Metric
-	}{{"strict", report.Metrics.Strict}, {"lenient", report.Metrics.Lenient}} {
+	}{{"strict", report.Metrics.Strict}, {"lenient", report.Metrics.Lenient}}
+	fmt.Fprintln(w, "  mode     TP   FP   TN   FN   acc     prec    recall  f1      fpr")
+	for _, row := range rows {
 		fmt.Fprintf(w, "  %-8s %-4d %-4d %-4d %-4d %-7.4f %-7.4f %-7.4f %-7.4f %-7.4f\n",
 			row.name, row.m.TP, row.m.FP, row.m.TN, row.m.FN, row.m.Accuracy, row.m.Precision, row.m.Recall, row.m.F1, row.m.FPR)
+	}
+
+	fmt.Fprintln(w, "\ninterval Wilson 95% (perkiraan [bawah, atas]):")
+	fmt.Fprintln(w, "  mode     precision             recall                fpr")
+	for _, row := range rows {
+		c := row.m.CI
+		fmt.Fprintf(w, "  %-8s %.4f [%.4f, %.4f]  %.4f [%.4f, %.4f]  %.4f [%.4f, %.4f]\n",
+			row.name,
+			c.Precision.Estimate, c.Precision.Low, c.Precision.High,
+			c.Recall.Estimate, c.Recall.Low, c.Recall.High,
+			c.FPR.Estimate, c.FPR.Low, c.FPR.High)
 	}
 
 	fmt.Fprintln(w, "\nby_slice (source, synthetic):")
