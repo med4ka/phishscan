@@ -1,6 +1,6 @@
 # progress.md — Status Proyek
 
-Terakhir diperbarui: 2026-12-13
+Terakhir diperbarui: 2026-12-14
 Fase aktif: **0 (kunci judul)**
 
 ## Fase 0 — Persiapan
@@ -34,7 +34,7 @@ Fase aktif: **0 (kunci judul)**
 - [x] Split tuning/test (seed dicatat)
 - [x] Evaluator: confusion matrix + metrik
 - [x] Jalankan baseline
-- [ ] Tuning bobot/threshold di tuning set
+- [x] Tuning bobot/threshold di tuning set (tag `tuned-v1`, lihat `data/configs/` dan `data/eval/*.search.json`)
 - [ ] Jalankan final di test set
 - [ ] Analisis error (10 FP, 10 FN)
 
