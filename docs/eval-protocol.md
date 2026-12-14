@@ -71,4 +71,20 @@ Sampel sintetis tidak boleh dipakai untuk membentuk atau mengubah fitur/daftar b
 
 ## Keputusan
 
-Diisi di Bagian 2 setelah evaluasi tune; lihat bagian "Keputusan" di bawah.
+Diambil dari evaluasi split tune (tanpa `--final`) setelah `final-v2` dibentuk.
+
+| Config | TP | FP | TN | FN | F1 (lenient) | FPR (lenient) |
+|---|---|---|---|---|---|---|
+| tuned-v2 (pembanding) | 678 | 5 | 1011 | 322 | 0.8057 | 0.0049 |
+| final-v2 | 678 | 5 | 1011 | 322 | 0.8057 | 0.0049 |
+
+Syarat kelayakan:
+
+1. F1 0.8057 >= 0.8057 - 0.005 = 0.8007 → **lulus**.
+2. FPR 0.0049 <= 0.0049 + 0.002 = 0.0069 → **lulus**.
+
+**final-v2 diterima** dan dipakai sebagai config final. Bobot yang dipulihkan (F01, F02, F03,
+F05, F06) tidak menurunkan F1 maupun menaikkan FPR di split tune; threshold 10/20 menjaga
+presisi strict. `final-v2-nohttps` dilaporkan sebagai varian tanpa fitur F08 (lenient F1 0.4382).
+
+Split test tetap tidak dibaca pada tahap ini.

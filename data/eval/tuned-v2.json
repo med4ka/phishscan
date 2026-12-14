@@ -486,7 +486,24 @@
       "precision": 0.9927,
       "recall": 0.678,
       "f1": 0.8057,
-      "fpr": 0.0049
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9927,
+          "low": 0.983,
+          "high": 0.9969
+        },
+        "recall": {
+          "estimate": 0.678,
+          "low": 0.6484,
+          "high": 0.7062
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
     },
     "lenient": {
       "tp": 678,
@@ -497,7 +514,24 @@
       "precision": 0.9927,
       "recall": 0.678,
       "f1": 0.8057,
-      "fpr": 0.0049
+      "fpr": 0.0049,
+      "ci": {
+        "precision": {
+          "estimate": 0.9927,
+          "low": 0.983,
+          "high": 0.9969
+        },
+        "recall": {
+          "estimate": 0.678,
+          "low": 0.6484,
+          "high": 0.7062
+        },
+        "fpr": {
+          "estimate": 0.0049,
+          "low": 0.0021,
+          "high": 0.0115
+        }
+      }
     }
   },
   "by_slice": [
