@@ -2,27 +2,34 @@ import { describe, expect, it } from "vitest"
 import {
   LABELS,
   TONES,
+  adviceFor,
   formatInterval,
   formatPercent,
   groupFindings,
   isFindingDisabled,
   labelInfo,
+  levelExplanation,
   scoreScale,
-  
+  signalHeadline,
   urlAnatomy,
   urlBadges,
+  urlStats,
+  urlText,
+  withScheme,
 } from "./format"
 import type { Finding, ScanResponse } from "./types"
 import bcaPhish from "./fixtures/scan-bca-phish.json"
 import bcaReal from "./fixtures/scan-bca-real.json"
 import atTrick from "./fixtures/scan-at-trick.json"
 import noScheme from "./fixtures/scan-no-scheme.json"
+import longNoScheme from "./fixtures/scan-long-no-scheme.json"
 import ipHost from "./fixtures/scan-ip.json"
 
 const phish = bcaPhish as ScanResponse
 const real = bcaReal as ScanResponse
 const trick = atTrick as ScanResponse
 const added = noScheme as ScanResponse
+const long = longNoScheme as ScanResponse
 const ip = ipHost as ScanResponse
 
 const disabledFinding: Finding = {
@@ -91,6 +98,49 @@ describe("labelInfo", () => {
   })
 })
 
+describe("levelExplanation", () => {
+  it("states the three bands from the config thresholds", () => {
+    expect(levelExplanation(10, 20)).toBe(
+      "Aman: skor di bawah 10. Mencurigakan: skor 10 sampai 19. Phishing: skor 20 ke atas.",
+    )
+  })
+
+  it("follows other thresholds without hardcoded numbers", () => {
+    expect(levelExplanation(5, 10)).toBe(
+      "Aman: skor di bawah 5. Mencurigakan: skor 5 sampai 9. Phishing: skor 10 ke atas.",
+    )
+    expect(levelExplanation(30, 60)).toBe(
+      "Aman: skor di bawah 30. Mencurigakan: skor 30 sampai 59. Phishing: skor 60 ke atas.",
+    )
+  })
+
+  it("uses the thresholds echoed by a real scan response", () => {
+    expect(levelExplanation(real.config.threshold_suspicious, real.config.threshold_phishing)).toContain(
+      `di bawah ${real.config.threshold_suspicious}`,
+    )
+  })
+})
+
+describe("adviceFor", () => {
+  it("maps each label to its own next step", () => {
+    expect(adviceFor("safe")).toBe(
+      "Tidak ada sinyal terdeteksi. Ini bukan jaminan: heuristik tidak melihat isi halaman.",
+    )
+    expect(adviceFor("suspicious")).toBe(
+      "Verifikasi alamat lewat sumber resmi sebelum memasukkan data apa pun.",
+    )
+    expect(adviceFor("phishing")).toBe(
+      "Jangan memasukkan kata sandi atau data pribadi; hindari tautan ini.",
+    )
+  })
+
+  it("never repeats the threshold explanation", () => {
+    for (const label of ["safe", "suspicious", "phishing"] as const) {
+      expect(adviceFor(label)).not.toContain("sampai")
+    }
+  })
+})
+
 describe("urlAnatomy", () => {
   it("rebuilds the raw phishing URL from its slices", () => {
     const slices = urlAnatomy(phish.parsed)
@@ -145,6 +195,70 @@ describe("urlBadges", () => {
 
   it("returns nothing for a clean official URL", () => {
     expect(urlBadges(real.parsed)).toEqual([])
+  })
+})
+
+describe("urlText and urlStats", () => {
+  it("rebuilds the displayed text including a synthesized scheme", () => {
+    expect(urlText(added.parsed)).toBe(`http://${added.parsed.raw}`)
+    expect(urlText(phish.parsed)).toBe(phish.parsed.raw)
+  })
+
+  it("reports length, path segments, and query presence", () => {
+    expect(urlStats(phish.parsed)).toEqual({
+      length: phish.parsed.raw.length,
+      pathSegments: 1,
+      hasQuery: false,
+    })
+    expect(urlStats(long.parsed)).toEqual({
+      length: `http://${long.parsed.raw}`.length,
+      pathSegments: 6,
+      hasQuery: false,
+    })
+  })
+
+  it("counts a query when the URL has one", () => {
+    const stats = urlStats({ ...real.parsed, query: "next=/home" })
+    expect(stats.hasQuery).toBe(true)
+  })
+})
+
+describe("withScheme", () => {
+  it("prefixes a bare URL", () => {
+    expect(withScheme("tokopedia.com/login", "https")).toBe("https://tokopedia.com/login")
+  })
+
+  it("replaces an existing scheme instead of stacking it", () => {
+    expect(withScheme("http://tokopedia.com/login", "https")).toBe(
+      "https://tokopedia.com/login",
+    )
+    expect(withScheme("HTTP://tokopedia.com/login", "http")).toBe(
+      "http://tokopedia.com/login",
+    )
+  })
+
+  it("trims surrounding spaces", () => {
+    expect(withScheme("  contoh.co.id/x  ", "http")).toBe("http://contoh.co.id/x")
+  })
+})
+
+describe("signalHeadline", () => {
+  it("counts triggered checks against the enabled total", () => {
+    expect(signalHeadline(phish.result.findings)).toBe(
+      "Sinyal terpicu: 4 dari 10 pemeriksaan",
+    )
+  })
+
+  it("reports disabled features separately", () => {
+    expect(signalHeadline([...phish.result.findings, disabledFinding])).toBe(
+      "Sinyal terpicu: 4 dari 10 pemeriksaan (1 dinonaktifkan)",
+    )
+  })
+
+  it("reports zero triggers without a disabled note", () => {
+    expect(signalHeadline(real.result.findings)).toBe(
+      "Sinyal terpicu: 0 dari 10 pemeriksaan",
+    )
   })
 })
 

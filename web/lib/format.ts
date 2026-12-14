@@ -11,29 +11,37 @@ export interface LabelInfo {
   text: string
   tone: Tone
   icon: LabelIcon
-  meaning: string
 }
 
-// LABELS maps each engine label to Indonesian text, tone, icon, and meaning.
+// LABELS maps each engine label to Indonesian text, tone, and icon.
 export const LABELS: Record<Label, LabelInfo> = {
-  safe: {
-    text: "Aman",
-    tone: "safe",
-    icon: "shield-check",
-    meaning: "Tidak ada sinyal kuat yang terpicu.",
-  },
-  suspicious: {
-    text: "Mencurigakan",
-    tone: "suspicious",
-    icon: "triangle-alert",
-    meaning: "Ada sinyal lemah; periksa daftar sinyal di bawah.",
-  },
-  phishing: {
-    text: "Phishing",
-    tone: "phishing",
-    icon: "shield-x",
-    meaning: "Dua sinyal atau lebih terpicu pada URL ini.",
-  },
+  safe: { text: "Aman", tone: "safe", icon: "shield-check" },
+  suspicious: { text: "Mencurigakan", tone: "suspicious", icon: "triangle-alert" },
+  phishing: { text: "Phishing", tone: "phishing", icon: "shield-x" },
+}
+
+// ADVICE is the single next-step sentence shown under each verdict.
+const ADVICE: Record<Label, string> = {
+  safe: "Tidak ada sinyal terdeteksi. Ini bukan jaminan: heuristik tidak melihat isi halaman.",
+  suspicious:
+    "Verifikasi alamat lewat sumber resmi sebelum memasukkan data apa pun.",
+  phishing:
+    "Jangan memasukkan kata sandi atau data pribadi; hindari tautan ini.",
+}
+
+// adviceFor returns the next-step sentence for a verdict label.
+export function adviceFor(label: Label): string {
+  return ADVICE[label] ?? ADVICE.safe
+}
+
+// levelExplanation states the score bands derived from the config thresholds.
+export function levelExplanation(
+  thresholdSuspicious: number,
+  thresholdPhishing: number,
+): string {
+  const s = thresholdSuspicious
+  const p = thresholdPhishing
+  return `Aman: skor di bawah ${s}. Mencurigakan: skor ${s} sampai ${p - 1}. Phishing: skor ${p} ke atas.`
 }
 
 // TONES maps a tone to its Tailwind colour classes.
@@ -107,6 +115,15 @@ export function groupFindings(findings: Finding[]): FindingGroups {
   }
 }
 
+// signalHeadline counts triggered checks against the enabled total.
+export function signalHeadline(findings: Finding[]): string {
+  const groups = groupFindings(findings)
+  const enabled = groups.triggered.length + groups.inactive.length
+  const disabled =
+    groups.disabled.length > 0 ? ` (${groups.disabled.length} dinonaktifkan)` : ""
+  return `Sinyal terpicu: ${groups.triggered.length} dari ${enabled} pemeriksaan${disabled}`
+}
+
 // UrlSliceKind is the anatomy segment a URL piece belongs to.
 export type UrlSliceKind =
   | "scheme"
@@ -146,6 +163,37 @@ export function urlAnatomy(parsed: ParsedURL): UrlSlice[] {
     slices.push({ kind: "query", text: parsed.query })
   }
   return slices
+}
+
+// urlText rebuilds the displayed URL text from its slices.
+export function urlText(parsed: ParsedURL): string {
+  return urlAnatomy(parsed)
+    .map((slice) => slice.text)
+    .join("")
+}
+
+// UrlStats is the length and structure summary shown with the anatomy.
+export interface UrlStats {
+  length: number
+  pathSegments: number
+  hasQuery: boolean
+}
+
+// urlStats counts characters, path segments, and query presence.
+export function urlStats(parsed: ParsedURL): UrlStats {
+  return {
+    length: [...urlText(parsed)].length,
+    pathSegments: parsed.path.split("/").filter(Boolean).length,
+    hasQuery: Boolean(parsed.query),
+  }
+}
+
+// COLLAPSE_AT is the URL length above which the anatomy starts folded.
+export const COLLAPSE_AT = 120
+
+// withScheme prefixes a scheme-less URL with an explicit http or https.
+export function withScheme(raw: string, scheme: "http" | "https"): string {
+  return `${scheme}://${raw.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")}`
 }
 
 // urlBadges lists the structural warnings worth flagging next to the URL.

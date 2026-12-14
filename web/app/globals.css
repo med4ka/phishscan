@@ -45,6 +45,8 @@
   --color-suspicious-surface: var(--suspicious-surface);
   --color-phishing: var(--phishing);
   --color-phishing-surface: var(--phishing-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
   --color-scheme: var(--scheme);
   --color-host: var(--host);
   --color-path: var(--path);
@@ -83,6 +85,8 @@
   --suspicious-surface: oklch(0.945 0.045 85);
   --phishing: oklch(0.5 0.16 27);
   --phishing-surface: oklch(0.936 0.035 27);
+  --info: oklch(0.48 0.11 245);
+  --info-surface: oklch(0.945 0.025 245);
   --scheme: oklch(0.52 0.05 250);
   --host: oklch(0.44 0.08 165);
   --path: oklch(0.48 0.07 315);
@@ -127,6 +131,8 @@
     --suspicious-surface: oklch(0.31 0.05 80);
     --phishing: oklch(0.75 0.14 27);
     --phishing-surface: oklch(0.3 0.06 27);
+    --info: oklch(0.8 0.09 245);
+    --info-surface: oklch(0.29 0.045 245);
     --scheme: oklch(0.75 0.07 250);
     --host: oklch(0.79 0.09 160);
     --path: oklch(0.78 0.08 315);

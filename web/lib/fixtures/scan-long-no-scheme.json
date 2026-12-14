@@ -1,0 +1,101 @@
+{
+    "result":  {
+                   "url":  "contoh-toko.it/abc123/login.skype.com/en/cgi-bin/verification/login",
+                   "score":  0,
+                   "label":  "safe",
+                   "findings":  [
+                                    {
+                                        "id":  "F01",
+                                        "name":  "Host berupa IP address",
+                                        "triggered":  false,
+                                        "weight":  25,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F02",
+                                        "name":  "Ada simbol @ di URL",
+                                        "triggered":  false,
+                                        "weight":  20,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F03",
+                                        "name":  "Subdomain berlebihan",
+                                        "triggered":  false,
+                                        "weight":  15,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F04",
+                                        "name":  "Kata pancingan",
+                                        "triggered":  false,
+                                        "weight":  10,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F05",
+                                        "name":  "Typosquatting brand",
+                                        "triggered":  false,
+                                        "weight":  30,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F06",
+                                        "name":  "Brand di domain tidak resmi",
+                                        "triggered":  false,
+                                        "weight":  30,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F07",
+                                        "name":  "TLD berisiko",
+                                        "triggered":  false,
+                                        "weight":  10,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F08",
+                                        "name":  "Tanpa HTTPS",
+                                        "triggered":  false,
+                                        "weight":  10,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F09",
+                                        "name":  "URL panjang atau host banyak tanda hubung",
+                                        "triggered":  false,
+                                        "weight":  10,
+                                        "evidence":  ""
+                                    },
+                                    {
+                                        "id":  "F10",
+                                        "name":  "Domain di blacklist",
+                                        "triggered":  false,
+                                        "weight":  100,
+                                        "evidence":  ""
+                                    }
+                                ],
+                   "config_ver":  3
+               },
+    "parsed":  {
+                   "raw":  "contoh-toko.it/abc123/login.skype.com/en/cgi-bin/verification/login",
+                   "scheme":  "http",
+                   "scheme_added":  true,
+                   "host":  "contoh-toko.it",
+                   "host_unicode":  "contoh-toko.it",
+                   "is_ip_host":  false,
+                   "registered_domain":  "contoh-toko.it",
+                   "tld":  "it",
+                   "subdomains":  [
+
+                                  ],
+                   "path":  "/abc123/login.skype.com/en/cgi-bin/verification/login",
+                   "has_at":  false
+               },
+    "config":  {
+                   "name":  "final-v2",
+                   "version":  3,
+                   "threshold_suspicious":  10,
+                   "threshold_phishing":  20
+               }
+}

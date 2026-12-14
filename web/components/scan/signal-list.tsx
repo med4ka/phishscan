@@ -1,4 +1,4 @@
-import { groupFindings } from "@/lib/format"
+import { groupFindings, signalHeadline } from "@/lib/format"
 import type { Finding } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -41,11 +41,8 @@ export function SignalList({ findings }: { findings: Finding[] }) {
           id="sinyal"
           className="text-[0.7rem] font-medium tracking-[0.14em] text-muted-foreground uppercase"
         >
-          Sinyal terpicu
+          {signalHeadline(findings)}
         </h2>
-        <span className="font-mono text-xs text-muted-foreground">
-          {groups.triggered.length} dari {findings.length} fitur
-        </span>
       </div>
 
       {groups.triggered.length === 0 ? (

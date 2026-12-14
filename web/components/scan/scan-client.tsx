@@ -10,7 +10,7 @@ import {
   getHistorySnapshot,
   subscribeHistory,
 } from "@/lib/history";
-import { labelInfo } from "@/lib/format";
+import { labelInfo, withScheme } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -136,8 +136,14 @@ export function ScanClient() {
     }
   }
 
-  async function runCompare() {
-    const value = url.trim();
+  // rescanScheme refills the input with an explicit scheme and scans at once.
+  function rescanScheme(scheme: "http" | "https") {
+    const target = withScheme(data?.parsed.raw ?? url, scheme);
+    setUrl(target);
+    void scan(target, config);
+  }
+
+  async function runCompare() {    const value = url.trim();
     if (!value) {
       setError("Masukkan URL dulu, lalu bandingkan.");
       inputRef.current?.focus();
@@ -314,7 +320,11 @@ export function ScanClient() {
 
         {!loading && data ? (
           <>
-            <VerdictCard data={data} />
+            <VerdictCard
+              data={data}
+              onRescanScheme={rescanScheme}
+              busy={loading !== null}
+            />
             <UrlAnatomy parsed={data.parsed} />
             <SignalList findings={data.result.findings} />
           </>
