@@ -46,7 +46,7 @@ Fase aktif: **0 (kunci judul)**
 - [x] API server Go, state dari file JSON di `data/` (SQLite dibatalkan)
 - [x] Endpoint scan, config (daftar/detail/simpan), eval (runs, detail, errors, live tune)
 - [x] Unit test `httptest` untuk semua endpoint + CORS + batas body
-- [ ] Halaman Scan
+- [x] Halaman Scan
 - [ ] Halaman Riwayat
 - [ ] Halaman Evaluasi
 - [ ] Halaman Rules
