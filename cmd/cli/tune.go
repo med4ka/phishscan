@@ -24,6 +24,7 @@ func tuneCommand(args []string) error {
 	folds := fs.Int("folds", 5, "jumlah fold cross-validation")
 	seed := fs.Uint64("seed", 42, "seed pencarian dan fold")
 	out := fs.String("out", "", "file config JSON keluaran")
+	baseConfig := fs.String("base-config", "", "file config awal; hanya bobot dan threshold dicari")
 
 	if err := fs.Parse(args); err != nil {
 		return fmt.Errorf("opsi tune tidak valid: %w", err)
@@ -42,14 +43,15 @@ func tuneCommand(args []string) error {
 	reportOut := filepath.Join("data", "eval", *name+".search.json")
 
 	_, err := tune.Run(tune.Options{
-		Dataset:   *datasetPath,
-		Name:      *name,
-		Disable:   splitList(*disableRaw),
-		MaxFPR:    *maxFPR,
-		Folds:     *folds,
-		Seed:      *seed,
-		ConfigOut: configOut,
-		ReportOut: reportOut,
+		Dataset:    *datasetPath,
+		Name:       *name,
+		Disable:    splitList(*disableRaw),
+		MaxFPR:     *maxFPR,
+		Folds:      *folds,
+		Seed:       *seed,
+		ConfigOut:  configOut,
+		ReportOut:  reportOut,
+		BaseConfig: *baseConfig,
 	}, os.Stdout)
 	return err
 }

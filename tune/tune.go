@@ -22,14 +22,15 @@ import (
 
 // Options is one tune invocation.
 type Options struct {
-	Dataset   string
-	Name      string
-	Disable   []string
-	MaxFPR    float64
-	Folds     int
-	Seed      uint64
-	ConfigOut string
-	ReportOut string
+	Dataset    string
+	Name       string
+	Disable    []string
+	MaxFPR     float64
+	Folds      int
+	Seed       uint64
+	ConfigOut  string
+	ReportOut  string
+	BaseConfig string
 }
 
 // Grid bounds for the searched weights and thresholds.
@@ -165,7 +166,7 @@ func Run(opts Options, w io.Writer) (Report, error) {
 		return Report{}, fmt.Errorf("split tune di %q kosong", opts.Dataset)
 	}
 
-	base, err := engine.DefaultConfig()
+	base, err := baseConfig(opts.BaseConfig)
 	if err != nil {
 		return Report{}, err
 	}
@@ -231,6 +232,14 @@ func Run(opts Options, w io.Writer) (Report, error) {
 	}
 	printSummary(w, report)
 	return report, nil
+}
+
+// baseConfig returns the embedded default or the file at path.
+func baseConfig(path string) (engine.Config, error) {
+	if path == "" {
+		return engine.DefaultConfig()
+	}
+	return engine.LoadConfig(path)
 }
 
 // loadRows parses rows for split and panics unless split is tune.

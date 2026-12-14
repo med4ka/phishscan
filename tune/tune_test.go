@@ -166,3 +166,69 @@ func TestFPRConstraint(t *testing.T) {
 		t.Errorf("tuned FPR = %v, want <= 0.02", report.Final.Tuned.FPR)
 	}
 }
+
+// TestBaseConfigChangesF04Bits checks a "host" base config drops path-only F04 hits.
+func TestBaseConfigChangesF04Bits(t *testing.T) {
+	rows, _, err := loadRows("testdata/scope.csv", "tune")
+	if err != nil {
+		t.Fatal(err)
+	}
+	hostCfg, err := engine.LoadConfig("testdata/base-host.json")
+	if err != nil {
+		t.Fatalf("LoadConfig(base-host) error = %v", err)
+	}
+	defaultCfg, err := engine.DefaultConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	hostSamples, err := precompute(rows, hostCfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pathSamples, err := precompute(rows, defaultCfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const f04 = 3
+	if pathSamples[0].triggered == nil || !slices.Contains(pathSamples[0].triggered, f04) {
+		t.Fatalf("host_path should trigger F04 on %q, got %v", rows[0].url, pathSamples[0].triggered)
+	}
+	if slices.Contains(hostSamples[0].triggered, f04) {
+		t.Errorf("host scope should ignore the path keyword on %q, got %v", rows[0].url, hostSamples[0].triggered)
+	}
+	if !slices.Contains(hostSamples[1].triggered, f04) {
+		t.Errorf("host scope should keep the host keyword on %q, got %v", rows[1].url, hostSamples[1].triggered)
+	}
+	if reflect.DeepEqual(hostSamples, pathSamples) {
+		t.Error("base config with keyword_scope host produced identical bits to host_path")
+	}
+}
+
+// TestBaseConfigRun checks a full search on a host-scope base config keeps that scope.
+func TestBaseConfigRun(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "cfg.json")
+	report, err := Run(Options{
+		Dataset: "testdata/scope.csv", Name: "scoped", BaseConfig: "testdata/base-host.json",
+		MaxFPR: 0.5, Folds: 2, Seed: 42,
+		ConfigOut: cfgPath, ReportOut: filepath.Join(dir, "search.json"),
+	}, io.Discard)
+	if err != nil {
+		t.Fatalf("Run with base config error = %v", err)
+	}
+	if report.TuneRows != 4 {
+		t.Errorf("TuneRows = %d, want 4", report.TuneRows)
+	}
+	cfg, err := engine.LoadConfig(cfgPath)
+	if err != nil {
+		t.Fatalf("LoadConfig on tuned config: %v", err)
+	}
+	if cfg.KeywordScope != engine.KeywordScopeHost {
+		t.Errorf("KeywordScope = %q, want %q", cfg.KeywordScope, engine.KeywordScopeHost)
+	}
+	if cfg.Version != 2 {
+		t.Errorf("Version = %d, want 2", cfg.Version)
+	}
+}

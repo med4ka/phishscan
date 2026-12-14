@@ -1,0 +1,5 @@
+url,label,source,synthetic,split
+https://tokopedia.com/login,legit,src,false,tune
+https://login.tokopedia.com/,phishing,src,false,tune
+https://www.example.com/,legit,src,false,tune
+http://bca-verifikasi-akun.xyz/,phishing,src,false,tune
