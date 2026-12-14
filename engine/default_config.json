@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "keyword_scope": "host_path",
   "weights": {
     "F01": 25,
     "F02": 20,

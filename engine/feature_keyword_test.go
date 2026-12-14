@@ -53,6 +53,35 @@ func TestFeatureF04(t *testing.T) {
 	})
 }
 
+// TestFeatureF04HostScope checks the host scope ignores path keywords but keeps host hits.
+func TestFeatureF04HostScope(t *testing.T) {
+	t.Parallel()
+
+	cfg, err := DefaultConfig()
+	if err != nil {
+		t.Fatalf("DefaultConfig() error: %v", err)
+	}
+	cfg.KeywordScope = KeywordScopeHost
+
+	runFeatureTestsWithConfig(t, featureF04, cfg, []featureTest{
+		{
+			name: "kata pancingan di host", raw: "https://login-secure.bca.co.id/", triggered: true,
+			evidenceHas: []string{"host", "login", "secure"},
+		},
+		{
+			name: "kata pancingan hanya di path", raw: "https://bca.co.id/login", triggered: false,
+		},
+		{
+			name: "host dan path, hanya host dilaporkan", raw: "https://akun.bca.co.id/verifikasi", triggered: true,
+			evidenceHas: []string{"host (akun)"},
+		},
+		{
+			name: "kata bank di domain", raw: "https://bank-example.com/", triggered: true,
+			evidenceHas: []string{"host", "bank"},
+		},
+	})
+}
+
 // TestMatchKeywords checks host-first ordering and that empty keywords are skipped.
 func TestMatchKeywords(t *testing.T) {
 	t.Parallel()

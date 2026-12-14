@@ -13,6 +13,7 @@ import (
 type Config struct {
 	Weights             map[string]int `json:"weights"`
 	MaxSubdomains       int            `json:"max_subdomains"`
+	KeywordScope        string         `json:"keyword_scope"`
 	PhishingKeywords    []string       `json:"phishing_keywords"`
 	ThresholdSuspicious int            `json:"threshold_suspicious"`
 	ThresholdPhishing   int            `json:"threshold_phishing"`
@@ -29,6 +30,7 @@ type Config struct {
 type configFile struct {
 	Weights             map[string]int `json:"weights"`
 	MaxSubdomains       int            `json:"max_subdomains"`
+	KeywordScope        *string        `json:"keyword_scope"`
 	PhishingKeywords    []string       `json:"phishing_keywords"`
 	ThresholdSuspicious int            `json:"threshold_suspicious"`
 	ThresholdPhishing   int            `json:"threshold_phishing"`
@@ -60,6 +62,15 @@ const (
 	DefaultMaxURLLength   = 75
 	DefaultMaxHostHyphens = 3
 )
+
+// Keyword scope values select where F04 looks for phishing keywords.
+const (
+	KeywordScopeHostPath = "host_path"
+	KeywordScopeHost     = "host"
+)
+
+// DefaultKeywordScope keeps F04 matching both host and path when the key is absent.
+const DefaultKeywordScope = KeywordScopeHostPath
 
 // defaultRiskyTLDs is the risky TLD list used when the config omits risky_tlds.
 var defaultRiskyTLDs = []string{
@@ -105,6 +116,7 @@ func decodeConfig(data []byte) (Config, error) {
 	cfg := Config{
 		Weights:             f.Weights,
 		MaxSubdomains:       f.MaxSubdomains,
+		KeywordScope:        DefaultKeywordScope,
 		PhishingKeywords:    f.PhishingKeywords,
 		ThresholdSuspicious: f.ThresholdSuspicious,
 		ThresholdPhishing:   f.ThresholdPhishing,
@@ -116,6 +128,9 @@ func decodeConfig(data []byte) (Config, error) {
 		MaxHostHyphens:      DefaultMaxHostHyphens,
 	}
 	// Pointer fields: an absent key keeps the default, an explicit 0 stays 0 and fails validation.
+	if f.KeywordScope != nil {
+		cfg.KeywordScope = *f.KeywordScope
+	}
 	if f.Version != nil {
 		cfg.Version = *f.Version
 	}
@@ -182,6 +197,14 @@ func (c Config) Validate() error {
 			ErrInvalidConfig, c.ThresholdSuspicious, c.ThresholdPhishing)
 	}
 
+	// An empty scope means the host_path default, so hand-built configs stay valid.
+	switch c.KeywordScope {
+	case "", KeywordScopeHostPath, KeywordScopeHost:
+	default:
+		return fmt.Errorf("%w: keyword_scope = %q harus %q atau %q",
+			ErrInvalidConfig, c.KeywordScope, KeywordScopeHostPath, KeywordScopeHost)
+	}
+
 	if len(c.PhishingKeywords) == 0 {
 		return fmt.Errorf("%w: phishing_keywords kosong", ErrInvalidConfig)
 	}
@@ -206,6 +229,14 @@ func (c Config) Validate() error {
 // weightFor returns the configured weight for a feature ID, or zero when absent.
 func (c Config) weightFor(id string) int {
 	return c.Weights[id]
+}
+
+// keywordScope returns the effective F04 scope, defaulting an unset field to host_path.
+func (c Config) keywordScope() string {
+	if c.KeywordScope == "" {
+		return DefaultKeywordScope
+	}
+	return c.KeywordScope
 }
 
 // validateLists checks version, disabled IDs, risky TLDs, limits, and blacklist entries.

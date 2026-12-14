@@ -19,9 +19,19 @@ type keywordHit struct {
 	location string
 }
 
-// evalF04 returns a Finding when any phishing keyword appears in host or path.
+// evalF04 returns a Finding for phishing keywords within the configured keyword scope.
 func evalF04(p ParsedURL, cfg Config) Finding {
 	match := matchKeywords(p, cfg.PhishingKeywords)
+	if cfg.keywordScope() == KeywordScopeHost {
+		// Keep host hits only; in-place filter is safe because writes never outrun reads.
+		hostOnly := match[:0]
+		for _, m := range match {
+			if m.location == "host" {
+				hostOnly = append(hostOnly, m)
+			}
+		}
+		match = hostOnly
+	}
 	if len(match) == 0 {
 		return Finding{}
 	}

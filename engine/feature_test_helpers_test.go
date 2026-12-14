@@ -21,6 +21,13 @@ func runFeatureTests(t *testing.T, f Feature, cases []featureTest) {
 	if err != nil {
 		t.Fatalf("DefaultConfig() error: %v", err)
 	}
+	runFeatureTestsWithConfig(t, f, cfg, cases)
+}
+
+// runFeatureTestsWithConfig runs the same checks against an explicit config.
+func runFeatureTestsWithConfig(t *testing.T, f Feature, cfg Config, cases []featureTest) {
+	t.Helper()
+
 	wantWeight := cfg.Weights[f.ID]
 
 	for _, tc := range cases {

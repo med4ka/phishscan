@@ -533,3 +533,36 @@ func TestLoadConfigInvalid(t *testing.T) {
 		t.Fatalf("LoadConfig() error = %v, ingin ErrInvalidConfig", err)
 	}
 }
+
+// TestKeywordScope checks the default, an explicit host value, and an invalid value.
+func TestKeywordScope(t *testing.T) {
+	t.Parallel()
+
+	cfg, err := DefaultConfig()
+	if err != nil {
+		t.Fatalf("DefaultConfig() error: %v", err)
+	}
+	if cfg.KeywordScope != KeywordScopeHostPath {
+		t.Errorf("KeywordScope default = %q, ingin %q", cfg.KeywordScope, KeywordScopeHostPath)
+	}
+
+	const base = `{
+	  "keyword_scope": %s,
+	  "weights": {"F01": 25, "F02": 20, "F03": 15, "F04": 10, "F05": 30, "F06": 30,
+	              "F07": 10, "F08": 10, "F09": 5, "F10": 100},
+	  "phishing_keywords": ["login"],
+	  "threshold_suspicious": 30,
+	  "threshold_phishing": 60
+	}`
+	decoded, err := decodeConfig([]byte(strings.Replace(base, "%s", `"host"`, 1)))
+	if err != nil {
+		t.Fatalf("decodeConfig(host) error: %v", err)
+	}
+	if decoded.KeywordScope != KeywordScopeHost {
+		t.Errorf("KeywordScope = %q, ingin %q", decoded.KeywordScope, KeywordScopeHost)
+	}
+
+	if _, err := decodeConfig([]byte(strings.Replace(base, "%s", `"path"`, 1))); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("decodeConfig(path) error = %v, ingin ErrInvalidConfig", err)
+	}
+}
