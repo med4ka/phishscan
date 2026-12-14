@@ -47,6 +47,7 @@ func (s *Server) Handler() http.Handler {
 // routes registers every API path on the mux.
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/health", s.handleHealth)
+	s.mux.HandleFunc("POST /api/scan", s.handleScan)
 }
 
 // handleHealth reports that the process is alive.
