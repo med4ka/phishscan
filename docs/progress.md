@@ -36,7 +36,10 @@ Fase aktif: **0 (kunci judul)**
 - [x] Jalankan baseline
 - [x] Tuning bobot/threshold di tuning set (tag `tuned-v1`, lihat `data/configs/` dan `data/eval/*.search.json`)
 - [x] Analisis error F04 (`docs/error-analysis-v1.md`) + eksperimen v2 `keyword_scope = "host"` (tag `logic-v2`, `docs/experiment-v2.md`)
-- [ ] Jalankan final di test set
+- [x] Protokol evaluasi final + interval Wilson 95% (`docs/eval-protocol.md`)
+- [x] Config `final-v2` dan `final-v2-nohttps` (aturan pemulihan fitur <10 pemicu)
+- [x] Jalankan final di test set sekali (tag `eval-final`, `data/eval/final-test-*.json`)
+- [x] Ringkasan hasil otomatis (`phishscan report` -> `docs/results-summary.md`)
 - [ ] Analisis error (10 FP, 10 FN)
 
 ## Fase 4 — API dan Dashboard
@@ -57,6 +60,7 @@ Fase aktif: **0 (kunci judul)**
 ## Keputusan
 - 2026-12-11: pilih topik detektor phishing (bukan TLS/Linux hardening). Modul acuan Modul 4 EH.
 - 2026-12-13: dataset sumber = PhiUSIIL (UCI 967). Kolom `URL`, kolom `label`; `0` = phishing, `1` = sah, diverifikasi dengan membaca 10 URL per kelas.
+- 2026-12-14: `final-v2` diterima (F1 lenient 0.8057 vs tuned-v2 0.8057, FPR 0.0049 vs 0.0049) dan dipakai sebagai config final; keputusan tertulis di `docs/eval-protocol.md` sebelum split test dibaca.
 
 ## Blocker / Pertanyaan
 - Deadline UAS belum diketahui
