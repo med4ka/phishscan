@@ -54,6 +54,12 @@ describe("formatPercent", () => {
   it("renders a dash for non-finite input", () => {
     expect(formatPercent(Number.NaN)).toBe("—")
   })
+
+  it("does not print negative zero for tiny negative ratios", () => {
+    expect(formatPercent(-0.0004)).toBe("0,0%")
+    expect(formatPercent(-0.0004, 2)).toBe("-0,04%")
+    expect(formatPercent(-0.00004, 2)).toBe("0,00%")
+  })
 })
 
 describe("formatInterval", () => {
