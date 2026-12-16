@@ -77,7 +77,9 @@ export function labelInfo(label: Label): LabelInfo {
 // formatPercent renders a 0..1 ratio as a percentage with an Indonesian comma.
 export function formatPercent(value: number, digits = 1): string {
   if (!Number.isFinite(value)) return "—"
-  return `${(value * 100).toFixed(digits).replace(".", ",")}%`
+  // Rounding a tiny negative weight lands on -0, which toFixed prints as "-0.0".
+  const rounded = Number((value * 100).toFixed(digits)) || 0
+  return `${rounded.toFixed(digits).replace(".", ",")}%`
 }
 
 // formatInterval renders a Wilson interval as "estimate (low–high)".
