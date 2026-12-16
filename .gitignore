@@ -1,8 +1,39 @@
+# local binaries and build output
 /phishscan
 /phishscan.exe
 /cli.exe
-docs/papers/
-/data/raw/
-/REAL PROJECT - Shortcut.lnk
+*.exe
+*.test
+*.out
+*.prof
+
+# logs and local env
+*.log
+.env
+.env.*
+
+# dependencies and build caches
+node_modules/
 web/node_modules/
+.next/
 web/.next/
+web/out/
+web/coverage/
+coverage.out
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
+
+# large or private data
+data/raw/
+docs/papers/
+
+# coursework drafts, not part of the project
+slr-draft.md
+docs/slr-v2.md
+REAL PROJECT - Shortcut.lnk
+
+# editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

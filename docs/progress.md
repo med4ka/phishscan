@@ -48,8 +48,8 @@ Fase aktif: **0 (kunci judul)**
 - [x] Unit test `httptest` untuk semua endpoint + CORS + batas body
 - [x] Halaman Scan (verdict jelas, bar tiga zona, anatomi URL, riwayat; dicek 360/390/768/1280 px, terang/gelap, kontras teks >=4.5:1)
 - [ ] Halaman Riwayat
-- [ ] Halaman Evaluasi
-- [ ] Halaman Rules
+- [x] Halaman Evaluasi (daftar 15 run + filter split, detail metrik + interval, per sumber, per fitur, ablasi, pencarian bobot, kesalahan split tune)
+- [x] Halaman Rules (ambang, bobot F01-F10, 37 brand, 17 TLD, 14 kata pancingan, blacklist)
 - [ ] Seed data demo
 
 ## Fase 5 — Penutup

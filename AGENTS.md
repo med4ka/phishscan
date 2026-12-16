@@ -67,3 +67,23 @@ go test ./...
 
 ## I. Baseline
 Feature logic is frozen at tag baseline-v1. Any change to feature logic, weights, keywords, TLDs, brands, or thresholds requires an explicit instruction and a new tag.
+
+## J. Skill yang relevan untuk project ini
+
+Panggil lewat tool `skill` saat tugasnya cocok; `@skill` tetap menang.
+
+| tugas | skill |
+| --- | --- |
+| engine Go: fitur, parser, scorer, kontrak `Finding`/`Result` | `golang-design-patterns` |
+| kode Go yang menyentuh input, auth, path, jaringan, rahasia | `golang-security` |
+| endpoint baru, perubahan bentuk JSON API | `api-and-interface-design` |
+| audit keamanan, hardening, dependency | `security-and-hardening` |
+| perilaku baru, perbaikan bug, membuktikan angka evaluasi | `test-driven-development` |
+| bug aneh, regresi, evaluasi yang angkanya berubah sendiri | `diagnosing-bugs` |
+| perubahan yang menyentuh lebih dari satu file (engine + server + web) | `planning-and-task-breakdown` + `incremental-implementation` |
+| halaman dashboard: layout, tipografi, state kosong/error/loading | `frontend-design` + `anti-ui-slop` |
+| review aksesibilitas, kontras, fokus, audit UX | `web-design-guidelines` |
+| perubahan skema/query Postgres (kalau nanti pindah dari JSON) | `supabase-postgres-best-practices` |
+| spek fitur baru sebelum menulis kode | `spec-driven-development` |
+| merapikan prosa laporan/README | `humanizer` |
+
