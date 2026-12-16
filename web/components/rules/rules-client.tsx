@@ -114,6 +114,7 @@ export function RulesClient() {
     }
   }, [name])
 
+  const configOptions = configs.length > 0 ? configs.map((item) => item.name) : [name]
   const loading = state.name !== name
   const detail = loading ? null : state.detail
   const error = loading ? null : state.error
@@ -135,9 +136,9 @@ export function RulesClient() {
               <SelectValue>{(value) => value ?? name}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {(configs.length > 0 ? configs : [{ name } as ConfigSummary]).map((item) => (
-                <SelectItem key={item.name} value={item.name}>
-                  {item.name}
+              {configOptions.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
                 </SelectItem>
               ))}
             </SelectContent>
