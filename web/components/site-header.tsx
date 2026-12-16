@@ -10,16 +10,16 @@ const links = [
   { href: "/rules", label: "Rules" },
 ] as const;
 
-// SiteHeader is the top bar with the wordmark and primary navigation.
+// SiteHeader is the floating capsule bar with the wordmark and primary navigation.
 export function SiteHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border/80 bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
+    <div className="sticky top-0 z-20 px-4 pt-3 sm:px-6">
+      <header className="mx-auto flex h-12 w-full max-w-3xl items-center justify-between gap-2 rounded-full border border-border/80 bg-background/85 pr-1.5 pl-4 shadow-sm backdrop-blur-md">
         <Link
           href="/"
-          className="group flex items-baseline gap-2 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+          className="group flex shrink-0 items-baseline gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
         >
           <span className="font-mono text-[0.95rem] font-semibold tracking-tight">
             phishscan
@@ -28,7 +28,7 @@ export function SiteHeader() {
             lab heuristik URL
           </span>
         </Link>
-        <nav aria-label="Navigasi utama" className="flex items-center gap-1">
+        <nav aria-label="Navigasi utama" className="flex items-center gap-0.5">
           {links.map((link) => {
             const active =
               link.href === "/"
@@ -40,10 +40,10 @@ export function SiteHeader() {
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-sm border-b-2 px-2.5 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "rounded-full px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active
-                    ? "border-foreground font-medium text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
+                    ? "bg-foreground font-medium text-background"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
                 {link.label}
@@ -51,7 +51,7 @@ export function SiteHeader() {
             );
           })}
         </nav>
-      </div>
-    </header>
+      </header>
+    </div>
   );
 }
